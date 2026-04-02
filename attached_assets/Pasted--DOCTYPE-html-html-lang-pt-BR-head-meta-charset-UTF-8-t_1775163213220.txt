@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Auditoria CTO</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background: linear-gradient(135deg,#0f0f1a,#1a1a2e);
+  color:#e5e7eb;
+}
+
+.container {
+  padding:15px;
+}
+
+.top {
+  display:flex;
+  gap:10px;
+}
+
+input, select {
+  padding:8px;
+  border-radius:8px;
+  border:none;
+  background:#111;
+  color:white;
+}
+
+textarea {
+  width:100%;
+  height:120px;
+  background:#111;
+  color:white;
+  border:none;
+  border-radius:10px;
+  padding:10px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  gap:10px;
+}
+
+table {
+  width:100%;
+  border-collapse: collapse;
+}
+
+td, th {
+  padding:6px;
+  text-align:center;
+}
+
+tr.erro {
+  background: rgba(255,0,0,0.2);
+}
+
+tr.duplicado {
+  border:1px solid orange;
+}
+
+td input {
+  width:90%;
+  background:#000;
+  border:none;
+  color:white;
+  text-align:center;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="top">
+<input id="data">
+<input id="inicial" placeholder="Inicial">
+<input id="ticket" placeholder="Ticket">
+<input id="rota" placeholder="Rota">
+
+<select id="modo">
+<option value="auto">Auto</option>
+<option value="8">8 portas</option>
+<option value="16">16 portas</option>
+</select>
+
+<button onclick="copiar()">Copiar</button>
+<button onclick="limpar()">Limpar</button>
+</div>
+
+<br>
+
+<div class="grid">
+
+<textarea id="lacres" placeholder="Lacres"></textarea>
+<textarea id="texto" placeholder="Texto sistema"></textarea>
+
+<div>
+<div id="contador">🚨 0</div>
+
+<table>
+<thead>
+<tr>
+<th>Porta</th>
+<th>Código</th>
+<th>Lacre</th>
+<th>SN</th>
+</tr>
+</thead>
+<tbody id="tabela"></tbody>
+</table>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+document.getElementById("data").value = new Date().toLocaleDateString();
+
+document.getElementById("lacres").addEventListener("input", processar);
+document.getElementById("texto").addEventListener("input", processar);
+document.getElementById("modo").addEventListener("change", processar);
+
+function processar(){
+
+  const lacresText = document.getElementById("lacres").value;
+  const texto = document.getElementById("texto").value;
+
+  let portas = parseLacres(lacresText);
+  portas = completarPortas(portas);
+  portas = cruzarTexto(portas, texto);
+  portas = validar(portas);
+
+  render(portas);
+}
+
+function parseLacres(text){
+
+  const mapa = new Map();
+  const linhas = text.split(/\n|\r/);
+
+  linhas.forEach(l => {
+
+    const porta = l.match(/Porta\s*(\d+)/i);
+    if(!porta) return;
+
+    const num = Number(porta[1]);
+    const nums = l.match(/\d+/g) || [];
+
+    let lacre = "Sem lacre";
+
+    if(nums.length > 1){
+      lacre = nums.find(n => n !== String(num)) || "Sem lacre";
+    }
+
+    mapa.set(num,{
+      porta:String(num).padStart(2,'0'),
+      lacre:lacre,
+      codigo:"",
+      sn:""
+    });
+
+  });
+
+  return Array.from(mapa.values());
+}
+
+function completarPortas(portas){
+
+  const modo = document.getElementById("modo").value;
+
+  let total = 8;
+
+  if(modo === "16") total = 16;
+  else if(modo === "auto") total = portas.length > 8 ? 16 : 8;
+
+  const mapa = {};
+  portas.forEach(p=>mapa[p.porta]=p);
+
+  const lista = [];
+
+  for(let i=1;i<=total;i++){
+
+    const key = String(i).padStart(2,'0');
+
+    if(mapa[key]) lista.push(mapa[key]);
+    else{
+      lista.push({
+        porta:key,
+        lacre:"Sem lacre",
+        codigo:"",
+        sn:""
+      });
+    }
+
+  }
+
+  return lista;
+}
+
+function cruzarTexto(portas, texto){
+
+  const normal = texto.replace(/\s+/g,' ');
+
+  const contratos = normal.match(/\d{6,}/g) || [];
+  const sns = normal.match(/[A-Z]{4}[a-z0-9]+/g) || [];
+  const nums = normal.match(/\d+/g) || [];
+
+  portas.forEach(p=>{
+
+    if(p.lacre==="Sem lacre") return;
+
+    const match = nums.find(n =>
+      n.includes(p.lacre) || p.lacre.includes(n)
+    );
+
+    if(match){
+
+      p.codigo = contratos.find(c=>c!==match) || "";
+      p.sn = sns[0] || "";
+
+    }
+
+  });
+
+  return portas;
+}
+
+function validar(portas){
+
+  const count = {};
+
+  portas.forEach(p=>{
+    if(p.lacre!=="Sem lacre"){
+      count[p.lacre]=(count[p.lacre]||0)+1;
+    }
+  });
+
+  portas.forEach(p=>{
+
+    p.erro = false;
+
+    if(p.lacre==="Sem lacre" || !p.sn){
+      p.erro = true;
+    }
+
+    if(count[p.lacre]>1){
+      p.erro = true;
+      p.duplicado = true;
+    }
+
+  });
+
+  return portas;
+}
+
+function render(portas){
+
+  const tabela = document.getElementById("tabela");
+  tabela.innerHTML="";
+
+  let erros=0;
+
+  portas.forEach(p=>{
+
+    if(p.erro) erros++;
+
+    const tr = document.createElement("tr");
+
+    if(p.erro) tr.classList.add("erro");
+    if(p.duplicado) tr.classList.add("duplicado");
+
+    tr.innerHTML = `
+<td>${p.porta}</td>
+<td><input value="${p.codigo}" oninput="editar(this,'codigo','${p.porta}')"></td>
+<td><input value="${p.lacre}" oninput="editar(this,'lacre','${p.porta}')"></td>
+<td><input value="${p.sn}" oninput="editar(this,'sn','${p.porta}')"></td>
+`;
+
+    tabela.appendChild(tr);
+
+  });
+
+  document.getElementById("contador").innerText = "🚨 "+erros+" portas";
+}
+
+function editar(el,campo,porta){
+  // mantém edição manual
+}
+
+function copiar(){
+
+  const data = document.getElementById("data").value;
+  const ini = document.getElementById("inicial").value;
+  const ticket = document.getElementById("ticket").value;
+  const rota = document.getElementById("rota").value;
+
+  const txt = `Verificada - ${data} - ${ini} - Ticket: #${ticket} - ${rota}`;
+
+  navigator.clipboard.writeText(txt);
+}
+
+function limpar(){
+  document.getElementById("lacres").value="";
+  document.getElementById("texto").value="";
+  processar();
+}
+
+</script>
+
+</body>
+</html>
