@@ -51,31 +51,35 @@ function completar(portas: PortaData[], modo: string): PortaData[] {
 }
 
 function cruzar(portas: PortaData[], texto: string): PortaData[] {
-  const normal = texto.replace(/\s+/g, " ");
+  const linhas = texto.split("\n");
 
   return portas.map((p) => {
     if (p.lacre === "Sem lacre") return p;
 
-    const idx = normal.indexOf(p.lacre);
-    if (idx === -1) return p;
+    let codigo = "";
+    let sn = "";
 
-    const trecho = normal.slice(Math.max(0, idx - 120), idx + 120);
+    linhas.forEach((linha) => {
+      if (!linha.includes(p.lacre)) return;
 
-    const contrato = trecho.match(/\d{6,}/);
+      const contrato = linha.match(/\d{6,}/);
 
-    const possiveisSN = trecho.match(/[A-Z0-9]{6,}/g) || [];
-    let snFinal = "";
-    possiveisSN.forEach((sn) => {
-      if (!sn.match(/^\d+$/)) {
-        snFinal = sn;
-      }
+      const partes = linha.split(/\s+/);
+      let snEncontrado = "";
+      partes.forEach((parte) => {
+        if (
+          parte.match(/[A-Z]{3,}[a-z0-9]+/) &&
+          !parte.match(/GPON|HG|AN|ZTE/)
+        ) {
+          snEncontrado = parte;
+        }
+      });
+
+      codigo = contrato ? contrato[0] : "";
+      sn = snEncontrado;
     });
 
-    return {
-      ...p,
-      codigo: contrato ? contrato[0] : "",
-      sn: snFinal,
-    };
+    return { ...p, codigo, sn };
   });
 }
 
@@ -145,7 +149,8 @@ export default function AuditoriaCTO() {
         background: "linear-gradient(135deg, #0f0f1a, #1a1a2e)",
       }}
     >
-      <div className="p-5">
+      <div style={{ maxWidth: 1400, margin: "auto", padding: 20 }}>
+
         {/* Header controls */}
         <div className="flex flex-wrap gap-2 items-center mb-4">
           <input
@@ -189,115 +194,99 @@ export default function AuditoriaCTO() {
           </button>
         </div>
 
-        {/* Main grid */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr 2fr",
-            gap: 15,
-          }}
-        >
-          {/* Lacres */}
-          <div style={cardStyle}>
-            <textarea
-              style={textareaStyle}
-              placeholder="Lacres"
-              value={lacresText}
-              onChange={(e) => setLacresText(e.target.value)}
-            />
-          </div>
-
-          {/* Texto sistema */}
-          <div style={cardStyle}>
-            <textarea
-              style={textareaStyle}
-              placeholder="Texto sistema"
-              value={textoSistema}
-              onChange={(e) => setTextoSistema(e.target.value)}
-            />
-          </div>
-
-          {/* Table */}
-          <div style={cardStyle}>
-            <div
-              style={{
-                marginBottom: 8,
-                fontWeight: "bold",
-                fontSize: 15,
-                color: erros > 0 ? "#f87171" : "#4ade80",
-              }}
-            >
-              {erros > 0 ? "🚨" : "✅"} {erros} porta{erros !== 1 ? "s" : ""}{" "}
-              com erro
-            </div>
-
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
-              <thead>
-                <tr style={{ color: "#9ca3af", fontSize: 12, textTransform: "uppercase" }}>
-                  <th style={thStyle}>Porta</th>
-                  <th style={thStyle}>Código</th>
-                  <th style={thStyle}>Lacre</th>
-                  <th style={thStyle}>SN</th>
-                </tr>
-              </thead>
-              <tbody>
-                {portas.map((p) => (
-                  <tr
-                    key={p.porta}
-                    style={{
-                      background: p.erro ? "rgba(255,0,0,0.15)" : "transparent",
-                      borderTop: "1px solid rgba(255,255,255,0.05)",
-                    }}
-                  >
-                    <td style={{ ...tdStyle, fontFamily: "monospace", color: "#d1d5db" }}>
-                      {p.porta}
-                    </td>
-                    <td style={tdStyle}>
-                      <input
-                        style={cellInputStyle}
-                        value={p.codigo}
-                        onChange={(e) => editarPorta(p.porta, "codigo", e.target.value)}
-                      />
-                    </td>
-                    <td style={tdStyle}>
-                      <input
-                        style={{
-                          ...cellInputStyle,
-                          color: p.lacre === "Sem lacre" ? "#f87171" : "white",
-                          borderColor: p.lacre === "Sem lacre" ? "#7f1d1d" : "#333",
-                        }}
-                        value={p.lacre}
-                        onChange={(e) => editarPorta(p.porta, "lacre", e.target.value)}
-                      />
-                    </td>
-                    <td style={tdStyle}>
-                      <input
-                        style={{
-                          ...cellInputStyle,
-                          color: !p.sn && p.lacre !== "Sem lacre" ? "#f87171" : "white",
-                          borderColor:
-                            !p.sn && p.lacre !== "Sem lacre" ? "#7f1d1d" : "#333",
-                        }}
-                        value={p.sn}
-                        onChange={(e) => editarPorta(p.porta, "sn", e.target.value)}
-                      />
-                    </td>
-                  </tr>
-                ))}
-                {portas.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={4}
-                      style={{ textAlign: "center", padding: "24px 0", color: "#6b7280", fontSize: 12 }}
-                    >
-                      Cole os lacres para começar
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+        {/* Lacres section */}
+        <div style={{ marginBottom: 15 }}>
+          <h3 style={h3Style}>📥 Lacres</h3>
+          <textarea
+            style={textareaStyle}
+            value={lacresText}
+            onChange={(e) => setLacresText(e.target.value)}
+          />
         </div>
+
+        {/* Texto sistema section */}
+        <div style={{ marginBottom: 15 }}>
+          <h3 style={h3Style}>📄 Texto do Sistema</h3>
+          <textarea
+            style={textareaStyle}
+            value={textoSistema}
+            onChange={(e) => setTextoSistema(e.target.value)}
+          />
+        </div>
+
+        {/* Table card */}
+        <div style={tableCardStyle}>
+          <h3 style={{ ...h3Style, color: erros > 0 ? "#f87171" : "#4ade80" }}>
+            {erros > 0 ? "🚨" : "✅"} {erros} porta{erros !== 1 ? "s" : ""} com erro
+          </h3>
+
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ color: "#9ca3af", fontSize: 12 }}>
+                <th style={thStyle}>PORTA</th>
+                <th style={thStyle}>CÓDIGO</th>
+                <th style={thStyle}>LACRE</th>
+                <th style={thStyle}>SN</th>
+              </tr>
+            </thead>
+            <tbody>
+              {portas.map((p) => (
+                <tr
+                  key={p.porta}
+                  style={{
+                    background: p.erro ? "rgba(255,0,0,0.15)" : "transparent",
+                    borderTop: "1px solid rgba(255,255,255,0.05)",
+                  }}
+                >
+                  <td style={{ ...tdStyle, fontFamily: "monospace", color: "#d1d5db" }}>
+                    {p.porta}
+                  </td>
+                  <td style={tdStyle}>
+                    <input
+                      style={cellInputStyle}
+                      value={p.codigo}
+                      onChange={(e) => editarPorta(p.porta, "codigo", e.target.value)}
+                    />
+                  </td>
+                  <td style={tdStyle}>
+                    <input
+                      style={{
+                        ...cellInputStyle,
+                        color: p.lacre === "Sem lacre" ? "#f87171" : "white",
+                        borderColor: p.lacre === "Sem lacre" ? "#7f1d1d" : "#333",
+                      }}
+                      value={p.lacre}
+                      onChange={(e) => editarPorta(p.porta, "lacre", e.target.value)}
+                    />
+                  </td>
+                  <td style={tdStyle}>
+                    <input
+                      style={{
+                        ...cellInputStyle,
+                        color: !p.sn && p.lacre !== "Sem lacre" ? "#f87171" : "white",
+                        borderColor:
+                          !p.sn && p.lacre !== "Sem lacre" ? "#7f1d1d" : "#333",
+                      }}
+                      value={p.sn}
+                      onChange={(e) => editarPorta(p.porta, "sn", e.target.value)}
+                    />
+                  </td>
+                </tr>
+              ))}
+              {portas.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={4}
+                    style={{ textAlign: "center", padding: "24px 0", color: "#6b7280", fontSize: 12 }}
+                  >
+                    Cole os lacres para começar
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
       </div>
     </div>
   );
@@ -324,17 +313,10 @@ const btnStyle: React.CSSProperties = {
   fontWeight: 500,
 };
 
-const cardStyle: React.CSSProperties = {
-  background: "rgba(255,255,255,0.05)",
-  borderRadius: 16,
-  padding: 10,
-  backdropFilter: "blur(8px)",
-};
-
 const textareaStyle: React.CSSProperties = {
   width: "100%",
-  height: 140,
-  background: "#111827",
+  height: 120,
+  background: "#0b0f1a",
   border: "1px solid #333",
   borderRadius: 12,
   padding: 10,
@@ -345,6 +327,18 @@ const textareaStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
+const tableCardStyle: React.CSSProperties = {
+  background: "rgba(255,255,255,0.05)",
+  borderRadius: 16,
+  padding: 10,
+};
+
+const h3Style: React.CSSProperties = {
+  margin: "5px 0",
+  fontSize: 15,
+  fontWeight: 600,
+};
+
 const thStyle: React.CSSProperties = {
   padding: "8px",
   textAlign: "center",
@@ -352,13 +346,13 @@ const thStyle: React.CSSProperties = {
 };
 
 const tdStyle: React.CSSProperties = {
-  padding: "6px 4px",
+  padding: "6px",
   textAlign: "center",
 };
 
 const cellInputStyle: React.CSSProperties = {
   width: "90%",
-  background: "#0b0f1a",
+  background: "#020617",
   border: "1px solid #333",
   borderRadius: 8,
   color: "white",
