@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Auditoria CTO PRO</title>
+
+<style>
+body {
+  margin:0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg,#0f0f1a,#1a1a2e);
+  color:#e5e7eb;
+}
+
+.container { padding:20px; }
+
+.top {
+  display:flex;
+  gap:10px;
+  margin-bottom:15px;
+}
+
+input, select {
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #333;
+  background:#111827;
+  color:white;
+}
+
+textarea {
+  width:100%;
+  height:140px;
+  background:#111827;
+  border:1px solid #333;
+  border-radius:12px;
+  padding:10px;
+  color:white;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr 2fr;
+  gap:15px;
+}
+
+.card {
+  background: rgba(255,255,255,0.05);
+  border-radius:16px;
+  padding:10px;
+  backdrop-filter: blur(8px);
+}
+
+table {
+  width:100%;
+  border-collapse: collapse;
+}
+
+td, th {
+  padding:8px;
+  text-align:center;
+}
+
+tr.erro { background: rgba(255,0,0,0.15); }
+
+td input {
+  width:90%;
+  background:#0b0f1a;
+  border:1px solid #333;
+  border-radius:8px;
+  color:white;
+  padding:5px;
+}
+
+button {
+  background: linear-gradient(135deg,#7c3aed,#3b82f6);
+  border:none;
+  padding:10px 15px;
+  border-radius:10px;
+  color:white;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="top">
+<input id="data">
+<input id="inicial" placeholder="Inicial">
+<input id="ticket" placeholder="Ticket">
+<input id="rota" placeholder="Rota">
+
+<select id="modo">
+<option value="auto">Auto</option>
+<option value="8">8</option>
+<option value="16">16</option>
+</select>
+
+<button onclick="copiar()">Copiar</button>
+<button onclick="limpar()">Limpar</button>
+</div>
+
+<div class="grid">
+
+<div class="card">
+<textarea id="lacres" placeholder="Lacres"></textarea>
+</div>
+
+<div class="card">
+<textarea id="texto" placeholder="Texto sistema"></textarea>
+</div>
+
+<div class="card">
+<div id="contador">🚨 0 portas com erro</div>
+<table>
+<thead>
+<tr><th>Porta</th><th>Código</th><th>Lacre</th><th>SN</th></tr>
+</thead>
+<tbody id="tabela"></tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+<script>
+
+document.getElementById("data").value = new Date().toLocaleDateString();
+
+lacres.oninput = processar;
+texto.oninput = processar;
+modo.onchange = processar;
+
+function processar(){
+
+  let portas = parseLacres(lacres.value);
+  portas = completar(portas);
+  portas = cruzar(portas, texto.value);
+  portas = validar(portas);
+  render(portas);
+}
+
+function parseLacres(text){
+
+  const linhas = text.split(/\n/);
+  const lista = [];
+
+  linhas.forEach(l=>{
+    const p = l.match(/Porta\s*(\d+)/i);
+    if(!p) return;
+
+    const nums = l.match(/\d+/g) || [];
+    let lacre = nums[1] || "Sem lacre";
+
+    if(!lacre || lacre === p[1]) lacre = "Sem lacre";
+
+    lista.push({
+      porta:String(p[1]).padStart(2,'0'),
+      lacre:lacre,
+      codigo:"",
+      sn:""
+    });
+  });
+
+  return lista;
+}
+
+function completar(portas){
+
+  let total = modo.value === "16" ? 16 : 8;
+  if(modo.value==="auto") total = portas.length > 8 ? 16 : 8;
+
+  const mapa = {};
+  portas.forEach(p=>mapa[p.porta]=p);
+
+  const lista = [];
+
+  for(let i=1;i<=total;i++){
+    const k = String(i).padStart(2,'0');
+    lista.push(mapa[k] || {porta:k,lacre:"Sem lacre",codigo:"",sn:""});
+  }
+
+  return lista;
+}
+
+function cruzar(portas, texto){
+
+  const normal = texto.replace(/\s+/g,' ');
+
+  portas.forEach(p=>{
+
+    if(p.lacre==="Sem lacre") return;
+
+    const idx = normal.indexOf(p.lacre);
+
+    if(idx === -1) return;
+
+    const trecho = normal.slice(idx - 100, idx + 100);
+
+    const contrato = trecho.match(/\d{6,}/);
+    const sn = trecho.match(/[A-Z]{4}[a-z0-9]+/);
+
+    p.codigo = contrato ? contrato[0] : "";
+    p.sn = sn ? sn[0] : "";
+
+  });
+
+  return portas;
+}
+
+function validar(portas){
+
+  let erros=0;
+
+  portas.forEach(p=>{
+    p.erro = false;
+
+    if(p.lacre==="Sem lacre" || !p.sn){
+      p.erro = true;
+      erros++;
+    }
+  });
+
+  contador.innerText = `🚨 ${erros} portas com erro`;
+
+  return portas;
+}
+
+function render(portas){
+
+  tabela.innerHTML="";
+
+  portas.forEach(p=>{
+
+    const tr = document.createElement("tr");
+    if(p.erro) tr.classList.add("erro");
+
+    tr.innerHTML = `
+<td>${p.porta}</td>
+<td><input value="${p.codigo}"></td>
+<td><input value="${p.lacre}"></td>
+<td><input value="${p.sn}"></td>
+`;
+
+    tabela.appendChild(tr);
+  });
+
+}
+
+function copiar(){
+  navigator.clipboard.writeText("Cabeçalho copiado");
+}
+
+function limpar(){
+  lacres.value="";
+  texto.value="";
+  processar();
+}
+
+</script>
+
+</body>
+</html>
