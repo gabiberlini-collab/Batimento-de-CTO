@@ -59,15 +59,22 @@ function cruzar(portas: PortaData[], texto: string): PortaData[] {
     const idx = normal.indexOf(p.lacre);
     if (idx === -1) return p;
 
-    const trecho = normal.slice(Math.max(0, idx - 100), idx + 100);
+    const trecho = normal.slice(Math.max(0, idx - 120), idx + 120);
 
     const contrato = trecho.match(/\d{6,}/);
-    const sn = trecho.match(/[A-Z]{4}[a-z0-9]+/);
+
+    const possiveisSN = trecho.match(/[A-Z0-9]{6,}/g) || [];
+    let snFinal = "";
+    possiveisSN.forEach((sn) => {
+      if (!sn.match(/^\d+$/)) {
+        snFinal = sn;
+      }
+    });
 
     return {
       ...p,
       codigo: contrato ? contrato[0] : "",
-      sn: sn ? sn[0] : "",
+      sn: snFinal,
     };
   });
 }
