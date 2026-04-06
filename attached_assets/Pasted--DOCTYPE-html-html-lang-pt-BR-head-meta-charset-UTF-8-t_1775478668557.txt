@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Auditoria CTO PRO</title>
+
+<style>
+body {
+  margin:0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg,#0f0f1a,#1a1a2e);
+  color:#e5e7eb;
+}
+
+.container {
+  max-width:1400px;
+  margin:auto;
+  padding:20px;
+}
+
+.top {
+  display:flex;
+  gap:10px;
+  margin-bottom:15px;
+}
+
+input, select {
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #333;
+  background:#111827;
+  color:white;
+}
+
+textarea {
+  width:100%;
+  height:120px;
+  background:#0b0f1a;
+  border:1px solid #333;
+  border-radius:12px;
+  padding:10px;
+  color:white;
+}
+
+.section {
+  margin-bottom:15px;
+}
+
+.table-card {
+  background: rgba(255,255,255,0.05);
+  border-radius:16px;
+  padding:10px;
+}
+
+table {
+  width:100%;
+  border-collapse: collapse;
+}
+
+th {
+  color:#9ca3af;
+  font-size:12px;
+}
+
+td {
+  padding:6px;
+  text-align:center;
+}
+
+tr.erro {
+  background: rgba(255,0,0,0.15);
+}
+
+td input {
+  width:90%;
+  background:#020617;
+  border:1px solid #333;
+  border-radius:8px;
+  color:white;
+  padding:5px;
+}
+
+button {
+  background: linear-gradient(135deg,#7c3aed,#3b82f6);
+  border:none;
+  padding:10px 15px;
+  border-radius:10px;
+  color:white;
+  cursor:pointer;
+}
+
+h3 {
+  margin:5px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="top">
+<input id="data">
+<input id="inicial" placeholder="Inicial">
+<input id="ticket" placeholder="Ticket">
+<input id="rota" placeholder="Rota">
+
+<select id="modo">
+<option value="auto">Auto</option>
+<option value="8">8</option>
+<option value="16">16</option>
+</select>
+
+<button onclick="copiar()">Copiar</button>
+<button onclick="limpar()">Limpar</button>
+</div>
+
+<div class="section">
+<h3>📥 Lacres</h3>
+<textarea id="lacres"></textarea>
+</div>
+
+<div class="section">
+<h3>📄 Texto do Sistema</h3>
+<textarea id="texto"></textarea>
+</div>
+
+<div class="table-card">
+<h3 id="contador">🚨 0 portas com erro</h3>
+
+<table>
+<thead>
+<tr>
+<th>PORTA</th>
+<th>CÓDIGO</th>
+<th>LACRE</th>
+<th>SN</th>
+</tr>
+</thead>
+<tbody id="tabela"></tbody>
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+document.getElementById("data").value = new Date().toLocaleDateString();
+
+lacres.oninput = processar;
+texto.oninput = processar;
+modo.onchange = processar;
+
+function processar(){
+
+  let portas = parseLacres(lacres.value);
+  portas = completar(portas);
+  portas = cruzar(portas, texto.value);
+  portas = validar(portas);
+  render(portas);
+}
+
+function parseLacres(text){
+
+  const linhas = text.split(/\n/);
+  const lista = [];
+
+  linhas.forEach(l=>{
+    const p = l.match(/Porta\s*(\d+)/i);
+    if(!p) return;
+
+    const nums = l.match(/\d+/g) || [];
+    let lacre = nums[1] || "Sem lacre";
+
+    if(!lacre || lacre === p[1]) lacre = "Sem lacre";
+
+    lista.push({
+      porta:String(p[1]).padStart(2,'0'),
+      lacre:lacre,
+      codigo:"",
+      sn:""
+    });
+  });
+
+  return lista;
+}
+
+function completar(portas){
+
+  let total = modo.value === "16" ? 16 : 8;
+  if(modo.value==="auto") total = portas.length > 8 ? 16 : 8;
+
+  const mapa = {};
+  portas.forEach(p=>mapa[p.porta]=p);
+
+  const lista = [];
+
+  for(let i=1;i<=total;i++){
+    const k = String(i).padStart(2,'0');
+    lista.push(mapa[k] || {porta:k,lacre:"Sem lacre",codigo:"",sn:""});
+  }
+
+  return lista;
+}
+
+function cruzar(portas, texto){
+
+  const linhas = texto.split("\n");
+
+  portas.forEach(p=>{
+
+    if(p.lacre==="Sem lacre") return;
+
+    linhas.forEach(linha=>{
+
+      if(linha.includes(p.lacre)){
+
+        // CONTRATO
+        const contrato = linha.match(/\d{6,}/);
+
+        // SN (posição real)
+        const partes = linha.split(/\s+/);
+        let sn = "";
+
+        partes.forEach((parte,i)=>{
+          if(
+            parte.match(/[A-Z]{3,}[a-z0-9]+/) &&
+            !parte.match(/GPON|HG|AN|ZTE/)
+          ){
+            sn = parte;
+          }
+        });
+
+        p.codigo = contrato ? contrato[0] : "";
+        p.sn = sn;
+
+      }
+
+    });
+
+  });
+
+  return portas;
+}
+
+function validar(portas){
+
+  let erros=0;
+
+  portas.forEach(p=>{
+    p.erro = false;
+
+    if(p.lacre==="Sem lacre" || !p.sn){
+      p.erro = true;
+      erros++;
+    }
+  });
+
+  contador.innerText = `🚨 ${erros} portas com erro`;
+
+  return portas;
+}
+
+function render(portas){
+
+  tabela.innerHTML="";
+
+  portas.forEach(p=>{
+
+    const tr = document.createElement("tr");
+    if(p.erro) tr.classList.add("erro");
+
+    tr.innerHTML = `
+<td>${p.porta}</td>
+<td><input value="${p.codigo}"></td>
+<td><input value="${p.lacre}"></td>
+<td><input value="${p.sn}"></td>
+`;
+
+    tabela.appendChild(tr);
+
+  });
+
+}
+
+function copiar(){
+  navigator.clipboard.writeText("Cabeçalho copiado");
+}
+
+function limpar(){
+  lacres.value="";
+  texto.value="";
+  processar();
+}
+
+</script>
+
+</body>
+</html>
