@@ -151,7 +151,7 @@ export default function AuditoriaCTO() {
         {/* Header card with glow */}
         <div style={headerStyle}>
           <h1 style={{ fontSize: 18, margin: "0 0 15px 0", color: "#a78bfa" }}>
-            Auditoria CTO PRO
+            🔎 Auditoria CTO
           </h1>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <input
@@ -164,19 +164,19 @@ export default function AuditoriaCTO() {
               style={inputStyle}
               value={inicial}
               onChange={(e) => setInicial(e.target.value)}
-              placeholder="Inicial"
+              placeholder="Suas iniciais"
             />
             <input
               style={inputStyle}
               value={ticket}
               onChange={(e) => setTicket(e.target.value)}
-              placeholder="Ticket"
+              placeholder="#000000"
             />
             <input
               style={{ ...inputStyle, flex: 1, minWidth: 100 }}
               value={rota}
               onChange={(e) => setRota(e.target.value)}
-              placeholder="Rota"
+              placeholder="Nome da rota"
             />
             <select
               style={inputStyle}
@@ -188,10 +188,10 @@ export default function AuditoriaCTO() {
               <option value="16">16</option>
             </select>
             <button onClick={copiar} style={btnStyle} className="btn-gradient">
-              {copiado ? "Copiado!" : "Copiar"}
+              {copiado ? "Copiado!" : "Copiar Cabeçalho"}
             </button>
             <button onClick={limpar} style={btnStyle} className="btn-gradient">
-              Limpar
+              Limpar Tudo
             </button>
           </div>
         </div>
