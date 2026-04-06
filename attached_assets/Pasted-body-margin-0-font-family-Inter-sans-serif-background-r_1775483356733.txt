@@ -1,0 +1,144 @@
+body {
+  margin:0;
+  font-family: 'Inter', sans-serif;
+  background: radial-gradient(circle at top, #1a1a2e, #0f0f1a);
+  color:#e5e7eb;
+  font-size:14px; /* 🔥 fonte menor */
+}
+
+/* CONTAINER */
+.container {
+  max-width:1400px;
+  margin:auto;
+  padding:20px;
+}
+
+/* HEADER COM GLOW */
+.header {
+  background: rgba(255,255,255,0.03);
+  border-radius:20px;
+  padding:20px;
+  margin-bottom:20px;
+  box-shadow: 0 0 40px rgba(124,58,237,0.25);
+}
+
+/* TÍTULO */
+.header h1 {
+  font-size:18px;
+  margin-bottom:15px;
+  color:#a78bfa;
+}
+
+/* TOP */
+.top {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+input, select {
+  padding:8px 12px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.04);
+  color:white;
+  font-size:13px;
+}
+
+/* BOTÕES */
+button {
+  background: linear-gradient(135deg,#7c3aed,#3b82f6);
+  border:none;
+  padding:8px 14px;
+  border-radius:10px;
+  color:white;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 12px rgba(124,58,237,0.6);
+}
+
+/* GRID LADO A LADO */
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+/* CARDS */
+.card {
+  background: rgba(255,255,255,0.04);
+  border-radius:14px;
+  padding:12px;
+  backdrop-filter: blur(10px);
+}
+
+/* TEXTAREA */
+textarea {
+  width:100%;
+  height:110px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,0.08);
+  background: rgba(0,0,0,0.25);
+  color:white;
+  padding:8px;
+  font-size:13px;
+}
+
+/* TABELA */
+.table-card {
+  margin-top:15px;
+  background: rgba(255,255,255,0.04);
+  border-radius:16px;
+  padding:15px;
+}
+
+/* CONTADOR */
+#contador {
+  margin-bottom:10px;
+  font-size:13px;
+  color:#f87171;
+}
+
+/* TABELA */
+table {
+  width:100%;
+  border-collapse: collapse;
+}
+
+th {
+  font-size:11px;
+  color:#9ca3af;
+}
+
+td {
+  padding:6px;
+  text-align:center;
+}
+
+/* INPUTS */
+td input {
+  width:90%;
+  padding:5px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,0.08);
+  background:#020617;
+  color:white;
+  font-size:12px;
+  transition:0.2s;
+}
+
+/* 🔥 EFEITO GLOW AO CLICAR */
+td input:focus {
+  outline:none;
+  border:1px solid #7c3aed;
+  box-shadow: 0 0 10px rgba(124,58,237,0.8);
+}
+
+/* ERRO */
+tr.erro {
+  background: rgba(239,68,68,0.12);
+}

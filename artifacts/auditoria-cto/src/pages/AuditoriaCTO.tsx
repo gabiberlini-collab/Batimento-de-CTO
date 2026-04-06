@@ -138,86 +138,93 @@ export default function AuditoriaCTO() {
 
   return (
     <div
-      className="min-h-screen text-gray-200"
+      className="min-h-screen"
       style={{
         fontFamily: "'Inter', sans-serif",
         background: "radial-gradient(circle at top, #1a1a2e, #0f0f1a)",
+        color: "#e5e7eb",
+        fontSize: 14,
       }}
     >
       <div style={{ maxWidth: 1400, margin: "auto", padding: 20 }}>
 
-        {/* Header controls */}
-        <div className="flex flex-wrap gap-2 items-center mb-4">
-          <input
-            style={inputStyle}
-            value={data}
-            onChange={(e) => setData(e.target.value)}
-            placeholder="Data"
-          />
-          <input
-            style={inputStyle}
-            value={inicial}
-            onChange={(e) => setInicial(e.target.value)}
-            placeholder="Inicial"
-          />
-          <input
-            style={inputStyle}
-            value={ticket}
-            onChange={(e) => setTicket(e.target.value)}
-            placeholder="Ticket"
-          />
-          <input
-            style={{ ...inputStyle, flex: 1, minWidth: 100 }}
-            value={rota}
-            onChange={(e) => setRota(e.target.value)}
-            placeholder="Rota"
-          />
-          <select
-            style={inputStyle}
-            value={modo}
-            onChange={(e) => setModo(e.target.value)}
-          >
-            <option value="auto">Auto</option>
-            <option value="8">8</option>
-            <option value="16">16</option>
-          </select>
-          <button onClick={copiar} style={btnStyle} className="btn-gradient">
-            {copiado ? "Copiado!" : "Copiar"}
-          </button>
-          <button onClick={limpar} style={btnStyle} className="btn-gradient">
-            Limpar
-          </button>
+        {/* Header card with glow */}
+        <div style={headerStyle}>
+          <h1 style={{ fontSize: 18, margin: "0 0 15px 0", color: "#a78bfa" }}>
+            Auditoria CTO PRO
+          </h1>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <input
+              style={inputStyle}
+              value={data}
+              onChange={(e) => setData(e.target.value)}
+              placeholder="Data"
+            />
+            <input
+              style={inputStyle}
+              value={inicial}
+              onChange={(e) => setInicial(e.target.value)}
+              placeholder="Inicial"
+            />
+            <input
+              style={inputStyle}
+              value={ticket}
+              onChange={(e) => setTicket(e.target.value)}
+              placeholder="Ticket"
+            />
+            <input
+              style={{ ...inputStyle, flex: 1, minWidth: 100 }}
+              value={rota}
+              onChange={(e) => setRota(e.target.value)}
+              placeholder="Rota"
+            />
+            <select
+              style={inputStyle}
+              value={modo}
+              onChange={(e) => setModo(e.target.value)}
+            >
+              <option value="auto">Auto</option>
+              <option value="8">8</option>
+              <option value="16">16</option>
+            </select>
+            <button onClick={copiar} style={btnStyle} className="btn-gradient">
+              {copiado ? "Copiado!" : "Copiar"}
+            </button>
+            <button onClick={limpar} style={btnStyle} className="btn-gradient">
+              Limpar
+            </button>
+          </div>
         </div>
 
-        {/* Lacres section */}
-        <div style={cardStyle}>
-          <h3 style={h3Style}>📥 Lacres</h3>
-          <textarea
-            style={textareaStyle}
-            value={lacresText}
-            onChange={(e) => setLacresText(e.target.value)}
-          />
-        </div>
-
-        {/* Texto sistema section */}
-        <div style={cardStyle}>
-          <h3 style={h3Style}>📄 Texto do Sistema</h3>
-          <textarea
-            style={textareaStyle}
-            value={textoSistema}
-            onChange={(e) => setTextoSistema(e.target.value)}
-          />
+        {/* Textareas side by side */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 15 }}>
+          <div style={cardStyle}>
+            <h3 style={h3Style}>📥 Lacres</h3>
+            <textarea
+              style={textareaStyle}
+              value={lacresText}
+              onChange={(e) => setLacresText(e.target.value)}
+            />
+          </div>
+          <div style={cardStyle}>
+            <h3 style={h3Style}>📄 Texto do Sistema</h3>
+            <textarea
+              style={textareaStyle}
+              value={textoSistema}
+              onChange={(e) => setTextoSistema(e.target.value)}
+            />
+          </div>
         </div>
 
         {/* Table card */}
         <div style={tableCardStyle}>
-          <h3 style={{ ...h3Style, color: erros > 0 ? "#f87171" : "#4ade80" }}>
+          <div style={{ marginBottom: 10, fontSize: 13, fontWeight: "bold", color: erros > 0 ? "#f87171" : "#4ade80" }}>
             {erros > 0 ? "🚨" : "✅"} {erros} porta{erros !== 1 ? "s" : ""} com erro
-          </h3>
+          </div>
 
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
-              <tr style={{ color: "#9ca3af", fontSize: 12 }}>
+              <tr>
                 <th style={thStyle}>PORTA</th>
                 <th style={thStyle}>CÓDIGO</th>
                 <th style={thStyle}>LACRE</th>
@@ -229,7 +236,7 @@ export default function AuditoriaCTO() {
                 <tr
                   key={p.porta}
                   style={{
-                    background: p.erro ? "rgba(239,68,68,0.15)" : "transparent",
+                    background: p.erro ? "rgba(239,68,68,0.12)" : "transparent",
                     borderTop: "1px solid rgba(255,255,255,0.05)",
                   }}
                 >
@@ -238,6 +245,7 @@ export default function AuditoriaCTO() {
                   </td>
                   <td style={tdStyle}>
                     <input
+                      className="cell-input"
                       style={cellInputStyle}
                       value={p.codigo}
                       onChange={(e) => editarPorta(p.porta, "codigo", e.target.value)}
@@ -245,10 +253,11 @@ export default function AuditoriaCTO() {
                   </td>
                   <td style={tdStyle}>
                     <input
+                      className="cell-input"
                       style={{
                         ...cellInputStyle,
                         color: p.lacre === "Sem lacre" ? "#f87171" : "white",
-                        borderColor: p.lacre === "Sem lacre" ? "#7f1d1d" : "#333",
+                        borderColor: p.lacre === "Sem lacre" ? "#7f1d1d" : "rgba(255,255,255,0.08)",
                       }}
                       value={p.lacre}
                       onChange={(e) => editarPorta(p.porta, "lacre", e.target.value)}
@@ -256,11 +265,11 @@ export default function AuditoriaCTO() {
                   </td>
                   <td style={tdStyle}>
                     <input
+                      className="cell-input"
                       style={{
                         ...cellInputStyle,
                         color: !p.sn && p.lacre !== "Sem lacre" ? "#f87171" : "white",
-                        borderColor:
-                          !p.sn && p.lacre !== "Sem lacre" ? "#7f1d1d" : "#333",
+                        borderColor: !p.sn && p.lacre !== "Sem lacre" ? "#7f1d1d" : "rgba(255,255,255,0.08)",
                       }}
                       value={p.sn}
                       onChange={(e) => editarPorta(p.porta, "sn", e.target.value)}
@@ -287,36 +296,50 @@ export default function AuditoriaCTO() {
   );
 }
 
+const headerStyle: React.CSSProperties = {
+  background: "rgba(255,255,255,0.03)",
+  borderRadius: 20,
+  padding: 20,
+  marginBottom: 20,
+  boxShadow: "0 0 40px rgba(124,58,237,0.25)",
+};
+
 const inputStyle: React.CSSProperties = {
-  padding: "10px 14px",
-  borderRadius: 12,
+  padding: "8px 12px",
+  borderRadius: 10,
   border: "1px solid rgba(255,255,255,0.1)",
-  background: "rgba(255,255,255,0.05)",
+  background: "rgba(255,255,255,0.04)",
   color: "white",
-  fontSize: 14,
+  fontSize: 13,
   outline: "none",
-  backdropFilter: "blur(10px)",
 };
 
 const btnStyle: React.CSSProperties = {
   background: "linear-gradient(135deg, #7c3aed, #3b82f6)",
   border: "none",
-  padding: "10px 16px",
-  borderRadius: 12,
+  padding: "8px 14px",
+  borderRadius: 10,
   color: "white",
   cursor: "pointer",
-  fontSize: 14,
+  fontSize: 13,
   fontWeight: 500,
   transition: "0.2s",
 };
 
+const cardStyle: React.CSSProperties = {
+  background: "rgba(255,255,255,0.04)",
+  borderRadius: 14,
+  padding: 12,
+  backdropFilter: "blur(10px)",
+};
+
 const textareaStyle: React.CSSProperties = {
   width: "100%",
-  height: 120,
-  background: "rgba(0,0,0,0.3)",
-  border: "1px solid rgba(255,255,255,0.1)",
-  borderRadius: 12,
-  padding: 10,
+  height: 110,
+  background: "rgba(0,0,0,0.25)",
+  border: "1px solid rgba(255,255,255,0.08)",
+  borderRadius: 10,
+  padding: 8,
   color: "white",
   fontSize: 13,
   resize: "none",
@@ -324,47 +347,41 @@ const textareaStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
-const cardStyle: React.CSSProperties = {
-  background: "rgba(255,255,255,0.05)",
-  borderRadius: 16,
-  padding: 15,
-  backdropFilter: "blur(10px)",
-  marginBottom: 15,
-};
-
 const tableCardStyle: React.CSSProperties = {
-  background: "rgba(255,255,255,0.05)",
+  marginTop: 15,
+  background: "rgba(255,255,255,0.04)",
   borderRadius: 16,
   padding: 15,
-  backdropFilter: "blur(10px)",
 };
 
 const h3Style: React.CSSProperties = {
-  margin: "5px 0",
-  fontSize: 15,
+  margin: "0 0 8px 0",
+  fontSize: 13,
   fontWeight: 600,
+  color: "#e5e7eb",
 };
 
 const thStyle: React.CSSProperties = {
   padding: "8px",
   textAlign: "center",
-  fontSize: 12,
+  fontSize: 11,
   color: "#9ca3af",
 };
 
 const tdStyle: React.CSSProperties = {
-  padding: "8px",
+  padding: "6px",
   textAlign: "center",
 };
 
 const cellInputStyle: React.CSSProperties = {
   width: "90%",
   background: "#020617",
-  border: "1px solid rgba(255,255,255,0.1)",
+  border: "1px solid rgba(255,255,255,0.08)",
   borderRadius: 8,
   color: "white",
-  padding: 6,
+  padding: 5,
   fontSize: 12,
   textAlign: "center",
   outline: "none",
+  transition: "0.2s",
 };
