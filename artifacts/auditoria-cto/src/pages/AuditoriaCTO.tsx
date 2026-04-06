@@ -140,8 +140,8 @@ export default function AuditoriaCTO() {
     <div
       className="min-h-screen text-gray-200"
       style={{
-        fontFamily: "'Segoe UI', sans-serif",
-        background: "linear-gradient(135deg, #0f0f1a, #1a1a2e)",
+        fontFamily: "'Inter', sans-serif",
+        background: "radial-gradient(circle at top, #1a1a2e, #0f0f1a)",
       }}
     >
       <div style={{ maxWidth: 1400, margin: "auto", padding: 20 }}>
@@ -181,16 +181,16 @@ export default function AuditoriaCTO() {
             <option value="8">8</option>
             <option value="16">16</option>
           </select>
-          <button onClick={copiar} style={btnStyle}>
+          <button onClick={copiar} style={btnStyle} className="btn-gradient">
             {copiado ? "Copiado!" : "Copiar"}
           </button>
-          <button onClick={limpar} style={btnStyle}>
+          <button onClick={limpar} style={btnStyle} className="btn-gradient">
             Limpar
           </button>
         </div>
 
         {/* Lacres section */}
-        <div style={{ marginBottom: 15 }}>
+        <div style={cardStyle}>
           <h3 style={h3Style}>📥 Lacres</h3>
           <textarea
             style={textareaStyle}
@@ -200,7 +200,7 @@ export default function AuditoriaCTO() {
         </div>
 
         {/* Texto sistema section */}
-        <div style={{ marginBottom: 15 }}>
+        <div style={cardStyle}>
           <h3 style={h3Style}>📄 Texto do Sistema</h3>
           <textarea
             style={textareaStyle}
@@ -229,7 +229,7 @@ export default function AuditoriaCTO() {
                 <tr
                   key={p.porta}
                   style={{
-                    background: p.erro ? "rgba(255,0,0,0.15)" : "transparent",
+                    background: p.erro ? "rgba(239,68,68,0.15)" : "transparent",
                     borderTop: "1px solid rgba(255,255,255,0.05)",
                   }}
                 >
@@ -288,31 +288,33 @@ export default function AuditoriaCTO() {
 }
 
 const inputStyle: React.CSSProperties = {
-  padding: "10px",
-  borderRadius: 10,
-  border: "1px solid #333",
-  background: "#111827",
+  padding: "10px 14px",
+  borderRadius: 12,
+  border: "1px solid rgba(255,255,255,0.1)",
+  background: "rgba(255,255,255,0.05)",
   color: "white",
   fontSize: 14,
   outline: "none",
+  backdropFilter: "blur(10px)",
 };
 
 const btnStyle: React.CSSProperties = {
   background: "linear-gradient(135deg, #7c3aed, #3b82f6)",
   border: "none",
-  padding: "10px 15px",
-  borderRadius: 10,
+  padding: "10px 16px",
+  borderRadius: 12,
   color: "white",
   cursor: "pointer",
   fontSize: 14,
   fontWeight: 500,
+  transition: "0.2s",
 };
 
 const textareaStyle: React.CSSProperties = {
   width: "100%",
   height: 120,
-  background: "#0b0f1a",
-  border: "1px solid #333",
+  background: "rgba(0,0,0,0.3)",
+  border: "1px solid rgba(255,255,255,0.1)",
   borderRadius: 12,
   padding: 10,
   color: "white",
@@ -322,10 +324,19 @@ const textareaStyle: React.CSSProperties = {
   boxSizing: "border-box",
 };
 
+const cardStyle: React.CSSProperties = {
+  background: "rgba(255,255,255,0.05)",
+  borderRadius: 16,
+  padding: 15,
+  backdropFilter: "blur(10px)",
+  marginBottom: 15,
+};
+
 const tableCardStyle: React.CSSProperties = {
   background: "rgba(255,255,255,0.05)",
   borderRadius: 16,
-  padding: 10,
+  padding: 15,
+  backdropFilter: "blur(10px)",
 };
 
 const h3Style: React.CSSProperties = {
@@ -337,21 +348,22 @@ const h3Style: React.CSSProperties = {
 const thStyle: React.CSSProperties = {
   padding: "8px",
   textAlign: "center",
-  letterSpacing: "0.05em",
+  fontSize: 12,
+  color: "#9ca3af",
 };
 
 const tdStyle: React.CSSProperties = {
-  padding: "6px",
+  padding: "8px",
   textAlign: "center",
 };
 
 const cellInputStyle: React.CSSProperties = {
   width: "90%",
   background: "#020617",
-  border: "1px solid #333",
+  border: "1px solid rgba(255,255,255,0.1)",
   borderRadius: 8,
   color: "white",
-  padding: 5,
+  padding: 6,
   fontSize: 12,
   textAlign: "center",
   outline: "none",
