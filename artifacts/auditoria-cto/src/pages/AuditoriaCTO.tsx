@@ -55,46 +55,24 @@ function cruzar(portas: PortaData[], texto: string): PortaData[] {
   const linhas = texto.split("\n");
 
   linhas.forEach((linha) => {
-    const partes = linha.trim().split(/\s+/);
-
-    if (partes.length < 5) return;
-
     const numeros = linha.match(/\d+/g) || [];
     if (numeros.length === 0) return;
 
-    let lacreLinha = numeros.find((n) => n.length <= 8);
-    if (!lacreLinha) return;
+    const possiveisLacres = numeros.map((n) => String(Number(n)));
 
-    lacreLinha = String(Number(lacreLinha));
+    result.forEach((p) => {
+      if (p.lacre === "Sem lacre") return;
 
-    const portaObj = result.find((p) => {
-      if (p.lacre === "Sem lacre") return false;
-      return String(Number(p.lacre)) === lacreLinha;
+      const lacreLimpo = String(Number(p.lacre));
+
+      if (!possiveisLacres.includes(lacreLimpo)) return;
+
+      const snMatch = linha.match(/\b[A-Z]{4}[a-z0-9]+\b/);
+      const contratoMatch = numeros.find((n) => n.length >= 6);
+
+      if (snMatch) p.sn = snMatch[0];
+      if (contratoMatch) p.codigo = contratoMatch;
     });
-
-    if (!portaObj) return;
-
-    let sn = "";
-    for (let i = 0; i < partes.length; i++) {
-      const atual = partes[i];
-      const proximo = partes[i + 1];
-
-      if (atual.match(/^\d{1,3}$/) && proximo) {
-        if (
-          proximo.match(/^[A-Z]{4}[a-z0-9]+$/i) &&
-          !proximo.includes("_") &&
-          !proximo.includes("-")
-        ) {
-          sn = proximo;
-          break;
-        }
-      }
-    }
-
-    const contrato = numeros.find((n) => n.length >= 6);
-
-    portaObj.codigo = contrato || "";
-    portaObj.sn = sn;
   });
 
   return result;
