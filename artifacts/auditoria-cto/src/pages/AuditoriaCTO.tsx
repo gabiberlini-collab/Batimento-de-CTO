@@ -54,32 +54,31 @@ function cruzar(portas: PortaData[], texto: string): PortaData[] {
   const result = portas.map((p) => ({ ...p }));
   const linhas = texto.split("\n");
 
-  linhas.forEach((linha) => {
-    const partes = linha.trim().split(/\s+/);
+  result.forEach((p) => {
+    if (p.lacre === "Sem lacre") return;
 
-    if (partes.length < 6) return;
+    const lacreLimpo = String(Number(p.lacre));
 
-    for (let i = 0; i < partes.length; i++) {
-      const atual = partes[i];
-      const proximo = partes[i + 1];
+    linhas.forEach((linha) => {
+      if (!linha.includes(lacreLimpo)) return;
 
-      if (atual.match(/^\d{1,2}$/) && proximo) {
-        const porta = Number(atual);
+      const partes = linha.split(/\s+/);
 
+      const contrato = linha.match(/\d{6,}/);
+
+      let sn = "";
+      partes.forEach((parte) => {
         if (
-          proximo.match(/[A-Za-z]{3,}[a-z0-9]+/) &&
-          !proximo.match(/GPON|HG|AN|ZTE/)
+          parte.match(/[A-Z]{3,}[a-z0-9]+/) &&
+          !parte.match(/GPON|HG|AN5506|PX3321|V5R|V9/)
         ) {
-          const portaObj = result.find((p) => Number(p.porta) === porta);
-
-          if (portaObj) {
-            const contratoMatch = linha.match(/\d{6,}/);
-            portaObj.codigo = contratoMatch ? contratoMatch[0] : "";
-            portaObj.sn = proximo;
-          }
+          sn = parte;
         }
-      }
-    }
+      });
+
+      p.codigo = contrato ? contrato[0] : "";
+      p.sn = sn;
+    });
   });
 
   return result;
