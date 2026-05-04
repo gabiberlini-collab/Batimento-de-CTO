@@ -123,7 +123,7 @@
 }
 .btn-adapter:hover {
   transform: scale(1.05);
-  box-shadow: 0 0 14px rgba(37, 99, 235, 0.55);
+  box-shadow: 0 0 14px rgba(0, 200, 83, 0.55);
 }
 .btn-adapter:active {
   transform: scale(1);
@@ -137,7 +137,7 @@
 }
 .btn-ng:hover {
   transform: scale(1.05);
-  box-shadow: 0 0 14px rgba(245, 130, 32, 0.55);
+  box-shadow: 0 0 14px rgba(255, 152, 0, 0.55);
 }
 .btn-ng:active {
   transform: scale(1);

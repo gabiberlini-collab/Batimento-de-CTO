@@ -1,0 +1,138 @@
+Atualize o sistema mantendo TODA a lógica existente intacta.
+
+Implementar um sistema de busca rápida por NOME, onde o usuário escolhe entre Adapter ou NG, e o sistema:
+
+* copia automaticamente o nome
+* abre a tela correta de busca
+* garante fluidez e velocidade
+
+---
+
+## 🧠 1. EXTRAÇÃO E FORMATAÇÃO DO NOME
+
+Criar função para extrair e limpar o nome:
+
+function extrairNome(texto) {
+if (!texto) return "";
+
+const partes = texto.split("-");
+let nome = partes.slice(3).join("-");
+nome = nome.split("/")[0];
+
+return nome
+.replace(/_/g, " ")
+.replace(/\s+/g, " ")
+.trim();
+}
+
+---
+
+## ⚡ 2. FUNÇÃO RÁPIDA (SEM ALERT)
+
+Criar função otimizada:
+
+function copiarNome(nome) {
+if (!nome) return;
+
+navigator.clipboard.writeText(nome);
+}
+
+---
+
+## 🔵 3. BOTÃO ADAPTER
+
+function buscarAdapter(texto) {
+const nome = extrairNome(texto);
+
+copiarNome(nome);
+
+window.open(
+"https://adapter.veronet.com.br/adapter/#/home/old",
+"_blank"
+);
+}
+
+---
+
+## 🟣 4. BOTÃO NG
+
+function buscarNG(texto) {
+const nome = extrairNome(texto);
+
+copiarNome(nome);
+
+window.open(
+"https://ng.vero.objective.com.br/#/atendimento",
+"_blank"
+);
+}
+
+---
+
+## 📊 5. BOTÕES NA TABELA
+
+Adicionar dois botões por cliente:
+
+<button onclick="buscarAdapter(linhaTexto)" class="btn-adapter">
+  Adapter
+</button>
+
+<button onclick="buscarNG(linhaTexto)" class="btn-ng">
+  NG
+</button>
+
+---
+
+## 🎨 6. ESTILO DOS BOTÕES
+
+.btn-adapter {
+background: linear-gradient(135deg, #00c853, #64dd17);
+color: white;
+border-radius: 8px;
+padding: 5px 10px;
+border: none;
+}
+
+.btn-ng {
+background: linear-gradient(135deg, #ff9800, #ff5722);
+color: white;
+border-radius: 8px;
+padding: 5px 10px;
+border: none;
+}
+
+button:hover {
+transform: scale(1.05);
+transition: 0.2s;
+}
+
+---
+
+## 🚀 7. PERFORMANCE (IMPORTANTE)
+
+* NÃO usar alert()
+* NÃO usar delay
+* executar tudo instantaneamente
+* abrir apenas uma aba por clique
+
+---
+
+## 🎯 8. RESULTADO FINAL
+
+Fluxo do usuário:
+
+1. clica no botão (Adapter ou NG)
+2. sistema abre a página correta
+3. nome já está copiado
+4. usuário só cola
+
+Tempo total: ~1 segundo
+
+---
+
+## ⚠️ REGRAS IMPORTANTES
+
+* NÃO tentar automatizar campo de busca
+* NÃO usar extensão
+* NÃO usar automação externa
+* manter tudo leve e rápido

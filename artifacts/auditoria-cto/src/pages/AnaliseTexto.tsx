@@ -69,16 +69,15 @@ function processarTexto(text: string): ResultItem[] {
 
 /* ─── Action helpers ──────────────────────────────────────── */
 
-function abrirAdapter(numero: string) {
-  if (!numero) return;
-  window.open(
-    `https://adapter.veronet.com.br/adapter/#/comercial/clientes/${numero}/gerenciar_conexoes`,
-    "_blank"
-  );
+function buscarAdapter(nome: string) {
+  if (!nome) return;
+  try { navigator.clipboard.writeText(nome); } catch { /* blocked */ }
+  window.open("https://adapter.veronet.com.br/adapter/#/home/old", "_blank");
 }
 
-async function copiarENomeNG(nome: string) {
-  try { await navigator.clipboard.writeText(nome); } catch { /* blocked */ }
+function buscarNG(nome: string) {
+  if (!nome) return;
+  try { navigator.clipboard.writeText(nome); } catch { /* blocked */ }
   window.open(NGBILLING_URL, "_blank");
 }
 
@@ -99,21 +98,19 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
 
   function abrirTodosAdapter() {
     if (!resultados) return;
-    const lista = resultados.filter(r => r.numero);
+    const lista = resultados.filter(r => r.nome);
     if (!lista.length) return;
-    lista.forEach(r => abrirAdapter(r.numero));
-    showToast(`✓ ${lista.length} cliente(s) abertos no Adapter`);
+    // copy last name to clipboard; open one tab per client
+    lista.forEach(r => buscarAdapter(r.nome));
+    showToast(`✓ ${lista.length} aba(s) abertas no Adapter — nome copiado`);
   }
 
-  async function abrirTodosNG() {
+  function abrirTodosNG() {
     if (!resultados) return;
     const lista = resultados.filter(r => r.nome);
     if (!lista.length) return;
-    for (const r of lista) {
-      await copiarENomeNG(r.nome);
-      await new Promise(res => setTimeout(res, 600));
-    }
-    showToast(`✓ ${lista.length} aba(s) abertas no NG`);
+    lista.forEach(r => buscarNG(r.nome));
+    showToast(`✓ ${lista.length} aba(s) abertas no NG — nome copiado`);
   }
 
   const statusColor = (s: string) => {
@@ -123,8 +120,7 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
     return "var(--text-primary)";
   };
 
-  const temNumero   = (resultados?.filter(r => r.numero) ?? []).length > 0;
-  const temNome     = (resultados?.filter(r => r.nome)   ?? []).length > 0;
+  const temNome = (resultados?.filter(r => r.nome) ?? []).length > 0;
 
   return (
     <div
@@ -216,7 +212,7 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
                   ? `✅ ${resultados.length} cliente${resultados.length !== 1 ? "s" : ""} encontrado${resultados.length !== 1 ? "s" : ""}`
                   : "Nenhuma ocorrência encontrada"}
               </div>
-              {temNumero && (
+              {temNome && (
                 <button className="btn-adapter" onClick={abrirTodosAdapter} style={btnAdapterGlobalStyle}>
                   🔵 Abrir todos no Adapter
                 </button>
@@ -282,32 +278,21 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
                         </td>
                         <td style={tdStyle}>
                           <div style={{ display: "flex", gap: 6 }}>
-                            {/* Adapter — by number */}
                             <button
                               className="btn-adapter"
-                              onClick={() => abrirAdapter(r.numero || r.contrato)}
-                              disabled={!r.numero && !r.contrato}
-                              title={r.numero || r.contrato ? `Abrir ${r.numero || r.contrato} no Adapter` : "Número não encontrado"}
-                              style={{
-                                ...btnAdapterStyle,
-                                opacity: (r.numero || r.contrato) ? 1 : 0.3,
-                              }}
+                              onClick={() => { buscarAdapter(r.nome); showToast(`✓ "${r.nome}" copiado — cole no Adapter`); }}
+                              disabled={!r.nome}
+                              title={r.nome ? `Copiar "${r.nome}" e abrir Adapter` : "Nome não encontrado"}
+                              style={{ ...btnAdapterStyle, opacity: r.nome ? 1 : 0.3 }}
                             >
                               🔵 Adapter
                             </button>
-                            {/* NG — by name fallback */}
                             <button
                               className="btn-ng"
-                              onClick={async () => {
-                                await copiarENomeNG(r.nome || r.contrato);
-                                showToast(`✓ "${r.nome || r.contrato}" copiado — cole no NG`);
-                              }}
-                              disabled={!r.nome && !r.contrato}
+                              onClick={() => { buscarNG(r.nome); showToast(`✓ "${r.nome}" copiado — cole no NG`); }}
+                              disabled={!r.nome}
                               title={r.nome ? `Copiar "${r.nome}" e abrir NG` : "Nome não encontrado"}
-                              style={{
-                                ...btnNgStyle,
-                                opacity: (r.nome || r.contrato) ? 1 : 0.3,
-                              }}
+                              style={{ ...btnNgStyle, opacity: r.nome ? 1 : 0.3 }}
                             >
                               🟣 NG
                             </button>
@@ -380,7 +365,7 @@ const btnBase: React.CSSProperties = {
 };
 
 const btnAdapterStyle: React.CSSProperties = {
-  background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
+  background: "linear-gradient(135deg, #00c853, #64dd17)",
   border: "none",
   padding: "5px 11px",
   borderRadius: 9,
@@ -406,9 +391,16 @@ const btnNgStyle: React.CSSProperties = {
 };
 
 const btnAdapterGlobalStyle: React.CSSProperties = {
-  ...btnAdapterStyle,
+  background: "linear-gradient(135deg, #00c853, #64dd17)",
+  border: "none",
   padding: "7px 16px",
+  borderRadius: 9,
+  color: "white",
+  cursor: "pointer",
   fontSize: 13,
+  fontWeight: 600,
+  transition: "transform 0.18s, box-shadow 0.18s",
+  whiteSpace: "nowrap",
 };
 
 const btnNgGlobalStyle: React.CSSProperties = {
