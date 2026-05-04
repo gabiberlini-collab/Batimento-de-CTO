@@ -108,14 +108,14 @@ export default function Login({ onLogin, theme, toggleTheme }: Props) {
             onClick={() => handleEnter("auditoria")}
             style={btnPrimary}
           >
-            Entrar
+            Batimento de CTO
           </button>
           <button
             className="btn-gradient"
             onClick={() => handleEnter("analise")}
             style={{ ...btnPrimary, background: "linear-gradient(135deg, var(--laranja), var(--bordo))" }}
           >
-            Análise de Texto
+            Clientes Desconectados
           </button>
         </div>
       </div>

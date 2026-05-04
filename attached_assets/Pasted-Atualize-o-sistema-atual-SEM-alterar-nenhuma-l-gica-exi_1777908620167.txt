@@ -1,0 +1,223 @@
+Atualize o sistema atual SEM alterar nenhuma lógica existente. Apenas adicionar novas funcionalidades, melhorias visuais e integração com extensão para automação de busca no sistema ngbilling.
+
+---
+
+## 🎨 1. MELHORIAS VISUAIS
+
+* Adicionar fundo com gradientes suaves e shapes abstratos com baixa opacidade
+
+* Manter design moderno, limpo e profissional
+
+* Usar paleta da empresa:
+
+  * Rosa #E5006E
+  * Bordo #BF0A30
+  * Rosa Claro #F28AB2
+  * Laranja #F58220
+  * Amarelo #FFD100
+
+* Adicionar animações:
+
+  * Fade-in ao carregar
+  * Hover nos botões
+  * Transições suaves
+  * Microinterações (scale leve)
+
+---
+
+## 🌗 2. MODO CLARO / ESCURO
+
+* Criar toggle no cabeçalho
+* Usar variáveis CSS
+* Salvar no localStorage
+
+---
+
+## 👤 3. TELA INICIAL
+
+Criar tela inicial com:
+
+Campo:
+
+* "Digite sua inicial" (placeholder: EX: AB)
+
+Botões:
+
+* "Batimento de CTO"
+* "Clientes Desconectados"
+
+Regras:
+
+* Salvar inicial no localStorage
+* Redirecionar conforme botão
+* Se já existir inicial → pular tela
+
+---
+
+## 🔧 4. AJUSTES NO SISTEMA PRINCIPAL
+
+* Alterar "Nome da rota" para:
+  "Rota, Slot e PON"
+
+* No select:
+  REMOVER "Verificando automaticamente"
+
+  Manter:
+
+  * Verificado Parcial
+  * Verificado
+  * CTO Cheia
+
+* Aplicar cores dinâmicas conforme seleção
+
+---
+
+## 📄 5. PÁGINA CLIENTES DESCONECTADOS
+
+Criar página com:
+
+* Textarea grande
+* Botão "Processar"
+
+---
+
+## 🧠 6. PROCESSAMENTO DE TEXTO
+
+Ao processar:
+
+1. Separar linhas
+
+2. Filtrar:
+
+   * OFF LINE
+   * LINK LOSS
+   * DYINGGASP
+
+3. Extrair:
+
+CTO:
+
+* primeiro valor após status
+* cortar após terceiro hífen
+* exemplo: JF07-0124-3
+
+Contrato:
+
+* usar mesma lógica atual
+
+SN:
+
+* usar mesma lógica atual
+
+---
+
+## 📊 7. EXIBIÇÃO DOS RESULTADOS
+
+Mostrar em tabela com:
+
+* CTO
+* Contrato
+* SN
+
+Adicionar em cada linha um botão:
+
+"🔍 Buscar"
+
+---
+
+## 🔍 8. AÇÃO DO BOTÃO POR CLIENTE
+
+Ao clicar:
+
+* copiar contrato
+* enviar para extensão
+* abrir:
+  https://ng.vero.objective.com.br/#/atendimento
+
+---
+
+## 🧩 9. INTEGRAÇÃO COM EXTENSÃO (AUTOMÁTICA)
+
+Criar integração completa com extensão do Chrome:
+
+NO SITE:
+
+* função para enviar contratos:
+
+window.postMessage({
+type: "ENVIAR_CONTRATO",
+contrato: contrato
+}, "*");
+
+* detectar se extensão existe:
+
+  * se NÃO existir:
+    mostrar aviso:
+    "Instale a extensão para busca automática"
+
+---
+
+## 🔌 10. EXTENSÃO DO CHROME
+
+Criar extensão com:
+
+manifest.json (v3)
+content.js
+background.js
+
+Permissões:
+
+* activeTab
+* scripting
+* storage
+
+---
+
+## ⚙️ 11. FUNCIONAMENTO DA EXTENSÃO
+
+1. Detectar quando abrir:
+   https://ng.vero.objective.com.br
+
+2. Ouvir mensagens do site
+
+3. Quando receber contrato:
+
+* localizar campo de busca
+* inserir valor automaticamente
+* simular digitação
+* pressionar Enter
+
+---
+
+## 🔄 12. FLUXO FINAL
+
+1. Usuário cola texto
+2. Sistema filtra clientes
+3. Clica em "🔍 Buscar"
+4. Abre ngbilling
+5. Extensão:
+
+   * preenche busca
+   * executa automaticamente
+
+SEM interação manual
+
+---
+
+## ⚠️ REGRAS IMPORTANTES
+
+* NÃO alterar lógica existente
+* NÃO quebrar layout
+* manter responsivo
+* código limpo e modular
+
+---
+
+## 🎯 OBJETIVO FINAL
+
+Sistema completo que:
+
+* analisa clientes desconectados
+* permite busca automática no ngbilling
+* reduz tempo operacional
+* tem visual profissional e moderno
