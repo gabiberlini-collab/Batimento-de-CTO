@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 type Theme = "dark" | "light";
 
@@ -51,27 +51,11 @@ function processarTexto(text: string): ResultItem[] {
 export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria }: Props) {
   const [texto, setTexto] = useState("");
   const [resultados, setResultados] = useState<ResultItem[] | null>(null);
-  const [extensaoAtiva, setExtensaoAtiva] = useState<boolean | null>(null);
   const [buscando, setBuscando] = useState<number | null>(null);
 
-  // Detect Chrome extension via ping/pong
-  useEffect(() => {
-    window.postMessage({ type: "EXTENSAO_PING" }, "*");
-
-    const handler = (e: MessageEvent) => {
-      if (e.data?.type === "EXTENSAO_PONG") setExtensaoAtiva(true);
-    };
-    window.addEventListener("message", handler);
-
-    const timer = setTimeout(() => {
-      setExtensaoAtiva((prev) => (prev === null ? false : prev));
-    }, 1500);
-
-    return () => {
-      window.removeEventListener("message", handler);
-      clearTimeout(timer);
-    };
-  }, []);
+  // Detect if running in Chrome (where the extension can be installed)
+  const chromeDisponivel = typeof window !== "undefined" &&
+    !!(window as unknown as Record<string, unknown>).chrome;
 
   function processar() {
     setResultados(processarTexto(texto));
@@ -85,17 +69,22 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
   async function buscar(contrato: string, idx: number) {
     setBuscando(idx);
 
-    // Copy contract to clipboard
-    try { await navigator.clipboard.writeText(contrato); } catch { /* fallback */ }
-
-    // Send to extension
-    window.postMessage({ type: "ENVIAR_CONTRATO", contrato }, "*");
+    // Send contract to extension via chrome.runtime.sendMessage
+    try {
+      const cr = (window as unknown as { chrome?: { runtime?: { sendMessage?: (msg: unknown) => void } } }).chrome;
+      if (cr?.runtime?.sendMessage) {
+        cr.runtime.sendMessage({ type: "BUSCAR_CONTRATO", contrato });
+      }
+    } catch { /* extension not installed or not reachable */ }
 
     // Open ngbilling
     window.open(NGBILLING_URL, "_blank");
 
     setTimeout(() => setBuscando(null), 1500);
   }
+
+  // Derived: is it likely the extension will work?
+  const extensaoAtiva = chromeDisponivel;
 
   const statusColor = (s: string) => {
     if (s === "LINK LOSS") return "#F28AB2";

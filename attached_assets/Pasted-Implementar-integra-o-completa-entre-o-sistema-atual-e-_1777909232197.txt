@@ -1,0 +1,166 @@
+Implementar integração completa entre o sistema atual e uma extensão do Chrome para automatizar a busca de contratos no ngbilling.
+
+IMPORTANTE:
+
+* NÃO alterar nenhuma lógica existente do sistema
+* Apenas adicionar novas funcionalidades
+
+---
+
+## 🔌 1. CRIAR EXTENSÃO CHROME (MANIFEST V3)
+
+Criar arquivo: manifest.json
+
+{
+"manifest_version": 3,
+"name": "Busca NG Automática",
+"version": "1.0",
+"description": "Automatiza busca de contratos no NG Billing",
+"permissions": ["scripting", "activeTab", "storage"],
+"host_permissions": [
+"https://ng.vero.objective.com.br/*"
+],
+"background": {
+"service_worker": "background.js"
+},
+"content_scripts": [
+{
+"matches": ["https://ng.vero.objective.com.br/*"],
+"js": ["content.js"]
+}
+]
+}
+
+---
+
+## ⚙️ 2. BACKGROUND.JS
+
+Criar arquivo: background.js
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+if (message.type === "BUSCAR_CONTRATO") {
+chrome.storage.local.set({ contrato: message.contrato });
+}
+});
+
+---
+
+## 🧠 3. CONTENT.JS (AUTOMAÇÃO REAL)
+
+Criar arquivo: content.js
+
+function esperarElemento(selector, callback) {
+const intervalo = setInterval(() => {
+const el = document.querySelector(selector);
+if (el) {
+clearInterval(intervalo);
+callback(el);
+}
+}, 500);
+}
+
+function buscarContrato(contrato) {
+const input = document.querySelector("input[placeholder*='Buscar']");
+
+if (input) {
+input.focus();
+input.value = contrato;
+input.dispatchEvent(new Event('input', { bubbles: true }));
+
+```
+setTimeout(() => {
+  input.dispatchEvent(new KeyboardEvent('keydown', {
+    key: 'Enter',
+    code: 'Enter',
+    bubbles: true
+  }));
+}, 300);
+```
+
+}
+}
+
+window.addEventListener("load", () => {
+chrome.storage.local.get("contrato", (data) => {
+if (data.contrato) {
+esperarElemento("input[placeholder*='Buscar']", () => {
+buscarContrato(data.contrato);
+});
+}
+});
+});
+
+---
+
+## 🌐 4. INTEGRAÇÃO NO SEU SISTEMA
+
+Adicionar no seu sistema:
+
+function buscarNoNG(contrato) {
+if (window.chrome && chrome.runtime) {
+chrome.runtime.sendMessage({
+type: "BUSCAR_CONTRATO",
+contrato: contrato
+});
+}
+
+window.open("https://ng.vero.objective.com.br/#/atendimento", "_blank");
+}
+
+---
+
+## 📊 5. BOTÃO POR CLIENTE
+
+Na tabela de resultados:
+
+Adicionar botão em cada linha:
+
+<button onclick="buscarNoNG('CONTRATO')">
+  🔍 Buscar
+</button>
+
+---
+
+## 🔄 6. FLUXO FINAL AUTOMÁTICO
+
+1. Usuário clica em "🔍 Buscar"
+2. Sistema envia contrato para extensão
+3. Abre NG automaticamente
+4. Extensão:
+
+   * detecta campo
+   * preenche contrato
+   * pressiona Enter
+
+SEM qualquer ação manual
+
+---
+
+## 🧪 7. COMO INSTALAR EXTENSÃO
+
+1. Criar pasta com:
+
+* manifest.json
+* background.js
+* content.js
+
+2. Ir em:
+   chrome://extensions/
+
+3. Ativar:
+   "Modo desenvolvedor"
+
+4. Clicar:
+   "Carregar sem compactação"
+
+5. Selecionar a pasta
+
+---
+
+## 🎯 RESULTADO FINAL
+
+Sistema totalmente automatizado onde:
+
+* você clica em um botão
+* o NG abre
+* o contrato já é pesquisado automaticamente

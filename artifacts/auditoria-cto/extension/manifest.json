@@ -1,23 +1,19 @@
 {
   "manifest_version": 3,
-  "name": "Auditoria CTO – Busca Automática",
+  "name": "Busca NG Automática",
   "version": "1.0",
-  "description": "Integração com o sistema Auditoria CTO para busca automática de contratos no ngbilling.",
-  "permissions": ["activeTab", "scripting", "storage"],
-  "host_permissions": ["<all_urls>"],
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
-      "run_at": "document_end",
-      "all_frames": false
-    }
+  "description": "Automatiza busca de contratos no NG Billing",
+  "permissions": ["scripting", "activeTab", "storage"],
+  "host_permissions": [
+    "https://ng.vero.objective.com.br/*"
   ],
   "background": {
     "service_worker": "background.js"
   },
-  "icons": {
-    "48": "icon48.png",
-    "128": "icon128.png"
-  }
+  "content_scripts": [
+    {
+      "matches": ["https://ng.vero.objective.com.br/*"],
+      "js": ["content.js"]
+    }
+  ]
 }
