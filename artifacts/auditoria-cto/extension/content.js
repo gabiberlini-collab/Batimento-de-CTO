@@ -1,10 +1,11 @@
-function esperarCampo(callback) {
+function esperarTudo(callback) {
   const observer = new MutationObserver(() => {
     const input = document.querySelector("wing-field input");
+    const botao = document.querySelector("button[wing='pesquisaB']");
 
-    if (input) {
+    if (input && botao) {
       observer.disconnect();
-      callback(input);
+      callback(input, botao);
     }
   });
 
@@ -14,44 +15,40 @@ function esperarCampo(callback) {
   });
 }
 
-function digitarAngular(input, texto) {
+function executarBusca(input, botao, contrato) {
   input.focus();
 
-  // limpa primeiro
+  // limpar
   input.value = "";
   input.dispatchEvent(new Event("input", { bubbles: true }));
 
   let i = 0;
 
-  function escrever() {
-    if (i < texto.length) {
-      input.value += texto[i];
+  function digitar() {
+    if (i < contrato.length) {
+      input.value += contrato[i];
 
       input.dispatchEvent(new Event("input", { bubbles: true }));
       input.dispatchEvent(new Event("change", { bubbles: true }));
 
       i++;
-      setTimeout(escrever, 40);
+      setTimeout(digitar, 30);
     } else {
       setTimeout(() => {
-        input.dispatchEvent(new KeyboardEvent("keydown", {
-          key: "Enter",
-          code: "Enter",
-          bubbles: true
-        }));
+        botao.click();
       }, 400);
     }
   }
 
-  escrever();
+  digitar();
 }
 
 window.addEventListener("load", () => {
   chrome.storage.local.get("contrato", (data) => {
     if (!data.contrato) return;
 
-    esperarCampo((input) => {
-      digitarAngular(input, data.contrato);
+    esperarTudo((input, botao) => {
+      executarBusca(input, botao, data.contrato);
       chrome.storage.local.remove("contrato");
     });
   });
