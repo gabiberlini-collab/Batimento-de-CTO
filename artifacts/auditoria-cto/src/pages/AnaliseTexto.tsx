@@ -16,6 +16,8 @@ interface ResultItem {
 }
 
 const STATUSES = ["OFF LINE", "LINK LOSS", "DYINGGASP"];
+const ADAPTER_URL = (contrato: string) =>
+  `https://adapter.veronet.com.br/adapter/#/comercial/clientes/${contrato}/gerenciar_conexoes`;
 const NGBILLING_URL = "https://ng.vero.objective.com.br/#/atendimento";
 
 function extractCTO(line: string, status: string): string {
@@ -51,40 +53,53 @@ function processarTexto(text: string): ResultItem[] {
 export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria }: Props) {
   const [texto, setTexto] = useState("");
   const [resultados, setResultados] = useState<ResultItem[] | null>(null);
-  const [buscando, setBuscando] = useState<number | null>(null);
+  const [toast, setToast] = useState("");
 
-  // Detect if running in Chrome (where the extension can be installed)
-  const chromeDisponivel = typeof window !== "undefined" &&
-    !!(window as unknown as Record<string, unknown>).chrome;
-
-  function processar() {
-    setResultados(processarTexto(texto));
+  function showToast(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(""), 3000);
   }
 
-  function limpar() {
-    setTexto("");
-    setResultados(null);
+  function processar() { setResultados(processarTexto(texto)); }
+  function limpar() { setTexto(""); setResultados(null); }
+
+  function buscarAdapter(contrato: string) {
+    if (!contrato) return;
+    window.open(ADAPTER_URL(contrato), "_blank");
   }
 
-  async function buscar(contrato: string, idx: number) {
-    setBuscando(idx);
-
-    // Send contract to extension via chrome.runtime.sendMessage
+  async function buscarNG(contrato: string) {
+    if (!contrato) return;
+    // Try extension
     try {
       const cr = (window as unknown as { chrome?: { runtime?: { sendMessage?: (msg: unknown) => void } } }).chrome;
-      if (cr?.runtime?.sendMessage) {
-        cr.runtime.sendMessage({ type: "BUSCAR_CONTRATO", contrato });
-      }
-    } catch { /* extension not installed or not reachable */ }
-
-    // Open ngbilling
+      if (cr?.runtime?.sendMessage) cr.runtime.sendMessage({ type: "BUSCAR_CONTRATO", contrato });
+    } catch { /* extension not available */ }
+    // Copy to clipboard as fallback
+    try { await navigator.clipboard.writeText(contrato); } catch { /* blocked */ }
     window.open(NGBILLING_URL, "_blank");
-
-    setTimeout(() => setBuscando(null), 1500);
+    showToast(`✓ Contrato ${contrato} copiado — cole no NG`);
   }
 
-  // Derived: is it likely the extension will work?
-  const extensaoAtiva = chromeDisponivel;
+  function abrirTodosAdapter() {
+    if (!resultados) return;
+    const comContrato = resultados.filter(r => r.contrato);
+    if (!comContrato.length) return;
+    comContrato.forEach(r => window.open(ADAPTER_URL(r.contrato), "_blank"));
+    showToast(`✓ ${comContrato.length} cliente(s) abertos no Adapter`);
+  }
+
+  async function abrirTodosNG() {
+    if (!resultados) return;
+    const comContrato = resultados.filter(r => r.contrato);
+    if (!comContrato.length) return;
+    for (const r of comContrato) {
+      try { await navigator.clipboard.writeText(r.contrato); } catch { /* blocked */ }
+      window.open(NGBILLING_URL, "_blank");
+      await new Promise(res => setTimeout(res, 600));
+    }
+    showToast(`✓ ${comContrato.length} aba(s) abertas no NG`);
+  }
 
   const statusColor = (s: string) => {
     if (s === "LINK LOSS") return "#F28AB2";
@@ -92,6 +107,8 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
     if (s === "DYINGGASP") return "#FFD100";
     return "var(--text-primary)";
   };
+
+  const comContrato = resultados?.filter(r => r.contrato) ?? [];
 
   return (
     <div
@@ -110,65 +127,43 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
       <div className="bg-blob bg-blob-2" />
       <div className="bg-blob bg-blob-3" />
 
-      <div style={{ maxWidth: 1200, margin: "auto", padding: 20, position: "relative", zIndex: 1 }}>
+      {/* Toast */}
+      {toast && (
+        <div style={{
+          position: "fixed", bottom: 24, left: "50%", transform: "translateX(-50%)",
+          background: "linear-gradient(135deg, var(--rosa-vero), var(--bordo))",
+          color: "white", padding: "10px 22px", borderRadius: 12,
+          fontSize: 13, fontWeight: 600, zIndex: 9999,
+          boxShadow: "0 4px 20px rgba(229,0,110,0.4)",
+          animation: "fadeIn 0.25s ease",
+        }}>
+          {toast}
+        </div>
+      )}
+
+      <div style={{ maxWidth: 1300, margin: "auto", padding: 20, position: "relative", zIndex: 1 }}>
 
         {/* Header */}
         <div style={headerStyle}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-            <h1 style={{ fontSize: 18, margin: 0, color: "var(--rosa-claro)", flex: 1 }}>
+            <h1 style={{ fontSize: 18, margin: 0, color: "var(--rosa-claro)", flex: 1, fontWeight: 700 }}>
               👥 Clientes Desconectados
             </h1>
-            <button className="btn-outline" onClick={onNavigateToAuditoria}>
-              ← Batimento de CTO
-            </button>
+            <button className="btn-outline" onClick={onNavigateToAuditoria}>← Batimento de CTO</button>
             <button className="theme-toggle" onClick={toggleTheme} title="Alternar tema">
               {theme === "dark" ? "☀️" : "🌙"}
             </button>
           </div>
           <p style={{ margin: 0, fontSize: 12, color: "var(--text-muted)" }}>
-            Filtra linhas com{" "}
-            <strong style={{ color: "#F28AB2" }}>LINK LOSS</strong>,{" "}
+            Filtra <strong style={{ color: "#F28AB2" }}>LINK LOSS</strong>,{" "}
             <strong style={{ color: "#F58220" }}>OFF LINE</strong> e{" "}
             <strong style={{ color: "#FFD100" }}>DYINGGASP</strong>{" "}
-            — extrai CTO, Contrato e SN automaticamente.
+            — abre direto no <strong style={{ color: "#3b82f6" }}>Adapter</strong> ou no{" "}
+            <strong style={{ color: "var(--laranja)" }}>NG</strong>.
           </p>
-
-          {/* Extension status banner */}
-          {extensaoAtiva === false && (
-            <div style={{
-              marginTop: 12,
-              padding: "8px 14px",
-              borderRadius: 10,
-              background: "rgba(245,130,32,0.12)",
-              border: "1px solid rgba(245,130,32,0.35)",
-              color: "#F58220",
-              fontSize: 12,
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-            }}>
-              ⚠️ <span>Extensão não detectada — instale a extensão para busca automática no ngbilling.</span>
-            </div>
-          )}
-          {extensaoAtiva === true && (
-            <div style={{
-              marginTop: 12,
-              padding: "8px 14px",
-              borderRadius: 10,
-              background: "rgba(74,222,128,0.1)",
-              border: "1px solid rgba(74,222,128,0.3)",
-              color: "#4ade80",
-              fontSize: 12,
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-            }}>
-              ✅ <span>Extensão conectada — busca automática ativa.</span>
-            </div>
-          )}
         </div>
 
-        {/* Textarea card */}
+        {/* Textarea */}
         <div style={cardStyle}>
           <h3 style={h3Style}>📄 Cole o texto do sistema</h3>
           <textarea
@@ -179,13 +174,13 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
             placeholder={"Cole aqui o output do sistema...\nEx: LINK LOSS JF07-0124-3-ANA 123456 ZTEHa1b2c3"}
           />
           <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
-            <button className="btn-gradient" onClick={processar} style={btnPrimary}>
+            <button className="btn-gradient" onClick={processar} style={btnBase}>
               ⚡ Processar
             </button>
             <button
               className="btn-gradient"
               onClick={limpar}
-              style={{ ...btnPrimary, background: "linear-gradient(135deg, #374151, #1f2937)" }}
+              style={{ ...btnBase, background: "linear-gradient(135deg, #374151, #1f2937)" }}
             >
               Limpar
             </button>
@@ -195,10 +190,32 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
         {/* Results */}
         {resultados !== null && (
           <div className="fade-in" style={{ ...cardStyle, marginTop: 15 }}>
-            <div style={{ marginBottom: 12, fontSize: 13, fontWeight: "bold", color: resultados.length > 0 ? "#4ade80" : "var(--text-muted)" }}>
-              {resultados.length > 0
-                ? `✅ ${resultados.length} cliente${resultados.length !== 1 ? "s" : ""} encontrado${resultados.length !== 1 ? "s" : ""}`
-                : "Nenhuma ocorrência encontrada (OFF LINE / LINK LOSS / DYINGGASP)"}
+
+            {/* Summary + global actions */}
+            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14, flexWrap: "wrap" }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: resultados.length > 0 ? "#4ade80" : "var(--text-muted)", flex: 1 }}>
+                {resultados.length > 0
+                  ? `✅ ${resultados.length} cliente${resultados.length !== 1 ? "s" : ""} encontrado${resultados.length !== 1 ? "s" : ""}`
+                  : "Nenhuma ocorrência encontrada"}
+              </div>
+              {comContrato.length > 0 && (
+                <>
+                  <button
+                    className="btn-adapter"
+                    onClick={abrirTodosAdapter}
+                    style={btnAdapterStyle}
+                  >
+                    🔵 Abrir todos no Adapter
+                  </button>
+                  <button
+                    className="btn-ng"
+                    onClick={abrirTodosNG}
+                    style={btnNgStyle}
+                  >
+                    🟣 Abrir todos no NG
+                  </button>
+                </>
+              )}
             </div>
 
             {resultados.length > 0 && (
@@ -209,7 +226,7 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
                     <th style={thStyle}>CTO</th>
                     <th style={thStyle}>CONTRATO</th>
                     <th style={thStyle}>SN</th>
-                    <th style={thStyle}>AÇÃO</th>
+                    <th style={thStyle}>AÇÕES</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -244,29 +261,25 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
                       <td style={{ ...tdStyle, fontFamily: "monospace", color: "var(--amarelo)", fontWeight: 500 }}>
                         {r.sn || <Em />}
                       </td>
-                      <td style={tdStyle}>
-                        <button
-                          className="btn-gradient"
-                          onClick={() => buscar(r.contrato, i)}
-                          disabled={!r.contrato}
-                          style={{
-                            background: buscando === i
-                              ? "linear-gradient(135deg, #4ade80, #16a34a)"
-                              : "linear-gradient(135deg, var(--rosa-vero), var(--bordo))",
-                            border: "none",
-                            padding: "5px 12px",
-                            borderRadius: 8,
-                            color: "white",
-                            cursor: r.contrato ? "pointer" : "not-allowed",
-                            fontSize: 12,
-                            fontWeight: 600,
-                            opacity: r.contrato ? 1 : 0.4,
-                            transition: "background 0.3s",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {buscando === i ? "✓ Abrindo..." : "🔍 Buscar"}
-                        </button>
+                      <td style={{ ...tdStyle }}>
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <button
+                            className="btn-adapter"
+                            onClick={() => buscarAdapter(r.contrato)}
+                            disabled={!r.contrato}
+                            style={{ ...btnAdapterStyle, padding: "5px 11px", fontSize: 12, opacity: r.contrato ? 1 : 0.35 }}
+                          >
+                            🔵 Adapter
+                          </button>
+                          <button
+                            className="btn-ng"
+                            onClick={() => buscarNG(r.contrato)}
+                            disabled={!r.contrato}
+                            style={{ ...btnNgStyle, padding: "5px 11px", fontSize: 12, opacity: r.contrato ? 1 : 0.35 }}
+                          >
+                            🟣 NG
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -319,7 +332,7 @@ const textareaStyle: React.CSSProperties = {
   transition: "border-color 0.18s, box-shadow 0.18s",
 };
 
-const btnPrimary: React.CSSProperties = {
+const btnBase: React.CSSProperties = {
   background: "linear-gradient(135deg, var(--rosa-vero), var(--bordo))",
   border: "none",
   padding: "9px 18px",
@@ -329,6 +342,32 @@ const btnPrimary: React.CSSProperties = {
   fontSize: 13,
   fontWeight: 600,
   transition: "0.2s",
+};
+
+const btnAdapterStyle: React.CSSProperties = {
+  background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
+  border: "none",
+  padding: "7px 14px",
+  borderRadius: 10,
+  color: "white",
+  cursor: "pointer",
+  fontSize: 13,
+  fontWeight: 600,
+  transition: "transform 0.18s, box-shadow 0.18s",
+  whiteSpace: "nowrap",
+};
+
+const btnNgStyle: React.CSSProperties = {
+  background: "linear-gradient(135deg, var(--laranja), var(--bordo))",
+  border: "none",
+  padding: "7px 14px",
+  borderRadius: 10,
+  color: "white",
+  cursor: "pointer",
+  fontSize: 13,
+  fontWeight: 600,
+  transition: "transform 0.18s, box-shadow 0.18s",
+  whiteSpace: "nowrap",
 };
 
 const h3Style: React.CSSProperties = {

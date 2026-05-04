@@ -1,0 +1,176 @@
+Atualize o sistema atual mantendo TODA a lógica existente intacta. Não remover funcionalidades, apenas adicionar melhorias visuais, novos botões e integração inteligente com Adapter e NG.
+
+---
+
+## 🎨 1. MELHORIA VISUAL (IMPORTANTE)
+
+Melhorar o design geral para parecer sistema profissional:
+
+* Aplicar mais a paleta da empresa:
+
+  * Rosa #E5006E (principal)
+  * Bordo #BF0A30
+  * Laranja #F58220
+  * Amarelo #FFD100
+
+* No modo escuro:
+
+  * usar gradiente leve no fundo (ex: rosa + bordo com opacidade)
+  * destacar botões principais com cor vibrante
+  * melhorar contraste
+
+* Adicionar:
+
+  * sombras suaves (box-shadow)
+  * hover com leve scale (transform: scale(1.03))
+  * animação fade-in
+
+---
+
+## 🌗 2. DARK MODE MELHORADO
+
+* Ajustar variáveis CSS
+* Aplicar cores reais da empresa (não só cinza)
+* Botões com destaque colorido
+
+---
+
+## 🏠 3. TELA INICIAL PROFISSIONAL
+
+Melhorar tela inicial:
+
+* Centralizar conteúdo
+
+* Adicionar título grande:
+  "Sistema de Batimento de CTO"
+
+* Subtítulo:
+  "Automação de verificação e análise de clientes"
+
+* Campo:
+  "Digite sua inicial"
+
+* Botões grandes:
+
+  * Batimento de CTO
+  * Clientes Desconectados
+
+* Adicionar animação de entrada
+
+---
+
+## 📊 4. NOVA AÇÃO NOS CLIENTES
+
+Na tabela de clientes (desconectados):
+
+Adicionar 2 botões por linha:
+
+1. 🔵 Botão "Adapter"
+2. 🟣 Botão "NG"
+
+---
+
+## 🔍 5. BOTÃO ADAPTER (PRINCIPAL)
+
+Função:
+
+function buscarAdapter(contrato) {
+window.open(
+`https://adapter.veronet.com.br/adapter/#/comercial/clientes/${contrato}/gerenciar_conexoes`,
+"_blank"
+);
+}
+
+Esse botão é o padrão (funciona automático).
+
+---
+
+## 🟣 6. BOTÃO NG (FALLBACK)
+
+Função:
+
+function buscarNG(contrato) {
+navigator.clipboard.writeText(contrato);
+
+window.open(
+"https://ng.vero.objective.com.br/#/atendimento",
+"_blank"
+);
+
+alert("Contrato copiado. Cole no campo de busca do NG.");
+}
+
+---
+
+## 🚀 7. BOTÃO "ABRIR TODOS"
+
+Adicionar 2 botões globais:
+
+* "Abrir todos no Adapter"
+* "Abrir todos no NG"
+
+Funções:
+
+function abrirTodosAdapter(lista) {
+lista.forEach(contrato => {
+window.open(
+`https://adapter.veronet.com.br/adapter/#/comercial/clientes/${contrato}/gerenciar_conexoes`,
+"_blank"
+);
+});
+}
+
+function abrirTodosNG(lista) {
+lista.forEach(contrato => {
+navigator.clipboard.writeText(contrato);
+window.open(
+"https://ng.vero.objective.com.br/#/atendimento",
+"_blank"
+);
+});
+}
+
+---
+
+## 🎨 8. ESTILO DOS BOTÕES
+
+* Adapter:
+  cor verde/azul (sucesso)
+
+* NG:
+  cor roxa ou laranja
+
+* Hover:
+  scale + sombra
+
+* Borda arredondada
+
+---
+
+## 🧠 9. EXPERIÊNCIA FINAL
+
+Sistema deve:
+
+* Ser rápido
+* Funcionar sem extensão
+* Abrir clientes direto (Adapter)
+* Ter fallback manual (NG)
+* Visual moderno e profissional
+
+---
+
+## ⚠️ REGRAS
+
+* NÃO alterar lógica atual
+* NÃO quebrar funções existentes
+* Apenas adicionar melhorias
+
+---
+
+## 🎯 OBJETIVO FINAL
+
+Criar sistema completo onde:
+
+* usuário clica
+* cliente abre direto
+* zero esforço manual
