@@ -1,9 +1,18 @@
-function esperarCampoBusca(callback) {
+function esperarElemento(callback) {
   const observer = new MutationObserver(() => {
-    const input = document.querySelector("input[placeholder*='Buscar']");
-    if (input) {
-      observer.disconnect();
-      callback(input);
+    const inputs = document.querySelectorAll("input");
+
+    for (let input of inputs) {
+      const placeholder = input.getAttribute("placeholder") || "";
+
+      if (
+        placeholder.toLowerCase().includes("buscar") ||
+        input.type === "text"
+      ) {
+        observer.disconnect();
+        callback(input);
+        break;
+      }
     }
   });
 
@@ -13,29 +22,42 @@ function esperarCampoBusca(callback) {
   });
 }
 
-function preencherEBuscar(input, contrato) {
+function simularDigitacao(input, texto) {
   input.focus();
-  input.value = contrato;
+  input.value = "";
 
-  // dispara eventos do Angular
-  input.dispatchEvent(new Event('input', { bubbles: true }));
-  input.dispatchEvent(new Event('change', { bubbles: true }));
+  let i = 0;
 
-  setTimeout(() => {
-    input.dispatchEvent(new KeyboardEvent('keydown', {
-      key: 'Enter',
-      code: 'Enter',
-      bubbles: true
-    }));
-  }, 500);
+  function digitar() {
+    if (i < texto.length) {
+      input.value += texto[i];
+
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+
+      i++;
+      setTimeout(digitar, 50);
+    } else {
+      setTimeout(() => {
+        input.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            key: "Enter",
+            code: "Enter",
+            bubbles: true
+          })
+        );
+      }, 300);
+    }
+  }
+
+  digitar();
 }
 
 window.addEventListener("load", () => {
   chrome.storage.local.get("contrato", (data) => {
     if (!data.contrato) return;
 
-    esperarCampoBusca((input) => {
-      preencherEBuscar(input, data.contrato);
+    esperarElemento((input) => {
+      simularDigitacao(input, data.contrato);
       chrome.storage.local.remove("contrato");
     });
   });
