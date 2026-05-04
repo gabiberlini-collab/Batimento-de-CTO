@@ -1,43 +1,42 @@
-function esperarElemento(selector, callback) {
-  const intervalo = setInterval(() => {
-    const el = document.querySelector(selector);
-    if (el) {
-      clearInterval(intervalo);
-      callback(el);
+function esperarCampoBusca(callback) {
+  const observer = new MutationObserver(() => {
+    const input = document.querySelector("input[placeholder*='Buscar']");
+    if (input) {
+      observer.disconnect();
+      callback(input);
     }
-  }, 500);
+  });
+
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true
+  });
 }
 
-function buscarContrato(contrato) {
-  const input = document.querySelector("input[placeholder*='Buscar']");
+function preencherEBuscar(input, contrato) {
+  input.focus();
+  input.value = contrato;
 
-  if (input) {
-    input.focus();
+  // dispara eventos do Angular
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
 
-    // Preencher via setter nativo (compatível com Angular)
-    const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
-    nativeSetter.call(input, contrato);
-
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-
-    setTimeout(() => {
-      input.dispatchEvent(new KeyboardEvent("keydown", {
-        key: "Enter",
-        code: "Enter",
-        bubbles: true
-      }));
-    }, 300);
-  }
+  setTimeout(() => {
+    input.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Enter',
+      code: 'Enter',
+      bubbles: true
+    }));
+  }, 500);
 }
 
 window.addEventListener("load", () => {
   chrome.storage.local.get("contrato", (data) => {
-    if (data.contrato) {
-      esperarElemento("input[placeholder*='Buscar']", () => {
-        buscarContrato(data.contrato);
-        // Limpar após uso para não repetir em recargas
-        chrome.storage.local.remove("contrato");
-      });
-    }
+    if (!data.contrato) return;
+
+    esperarCampoBusca((input) => {
+      preencherEBuscar(input, data.contrato);
+      chrome.storage.local.remove("contrato");
+    });
   });
 });
