@@ -1,0 +1,164 @@
+Atualize o sistema mantendo TODA a lógica atual intacta. Não remover nem alterar funcionalidades existentes, apenas adicionar melhorias visuais e novas funcionalidades descritas abaixo.
+
+---
+
+## 🎨 1. VISUAL MAIS MODERNO
+
+* Adicionar elementos visuais no fundo (shapes suaves, gradientes, blobs ou linhas abstratas) com baixa opacidade.
+
+* Usar a paleta da empresa (rosa, bordo, laranja, amarelo) de forma mais presente em:
+
+  * botões
+  * bordas em foco
+  * destaques
+
+* Manter aparência profissional (não poluído).
+
+* Adicionar animações suaves:
+
+  * fade-in ao carregar
+  * hover nos botões
+  * leve transição nos inputs/selects
+  * microinterações (scale leve ou brilho)
+
+---
+
+## 🌗 2. MODO CLARO / ESCURO
+
+* Criar um toggle (botão no cabeçalho) para alternar entre:
+
+  * modo escuro (padrão atual)
+  * modo claro
+
+* Usar variáveis CSS (:root) para facilitar troca de tema
+
+* Salvar preferência no localStorage
+
+---
+
+## 👤 3. PÁGINA INICIAL (LOGIN SIMPLES)
+
+Criar uma página inicial antes do sistema principal:
+
+* Campo: "Digite sua inicial"
+* Botão: "Entrar"
+
+Comportamento:
+
+* Ao digitar a inicial e entrar:
+
+  * salvar no localStorage
+  * redirecionar para o sistema principal
+* Enquanto estiver usando:
+
+  * a inicial fica preenchida automaticamente
+* Se já existir inicial salva:
+
+  * pular a tela inicial automaticamente
+
+Design:
+
+* Mesmo estilo do sistema (dark, moderno, com gradiente e animações)
+
+---
+
+## 🔧 4. AJUSTE NO SELECT DE STATUS
+
+* Remover a opção "Verificando automaticamente"
+
+* Manter apenas:
+
+  * Verificado Parcial
+  * Verificado
+  * CTO Cheia
+
+* Manter mudança de cor dinâmica conforme seleção
+
+---
+
+## 📄 5. SEGUNDA PÁGINA (ANÁLISE DE TEXTO)
+
+Criar uma nova página acessível pela tela inicial (ex: botão "Análise de Texto")
+
+Essa página deve:
+
+* Usar o MESMO DESIGN do sistema principal
+* Ter:
+
+  * textarea grande para colar texto
+  * botão: "Processar"
+
+---
+
+## 🧠 6. LÓGICA DE PROCESSAMENTO (IMPORTANTE)
+
+Essa nova página NÃO pode alterar a lógica da página principal.
+
+Ela deve:
+
+1. Ler o texto colado
+
+2. Separar linha por linha
+
+3. FILTRAR apenas linhas que contenham:
+
+   * "OFF LINE"
+   * "LINK LOSS"
+   * "DYINGGASP"
+
+4. Para cada linha válida, extrair:
+
+* CTO → sempre o primeiro valor após o status
+  Exemplo:
+  "LINK LOSS    JF07-0124-3-ANA..."
+  → pegar "JF07-0124-3"
+
+  Regra:
+
+  * pegar a primeira palavra após o status
+  * cortar no terceiro hífen se necessário
+
+* CONTRATO → manter mesma lógica usada no sistema atual
+
+* SN → manter mesma lógica usada no sistema atual
+
+5. Exibir os resultados em formato organizado (tabela ou lista)
+
+---
+
+## 📊 7. SAÍDA DOS DADOS
+
+Cada item deve mostrar:
+
+* CTO
+* Contrato
+* SN
+
+Com visual limpo e alinhado com o sistema atual.
+
+---
+
+## ⚠️ REGRAS IMPORTANTES
+
+* NÃO alterar lógica da página já existente
+
+* NÃO quebrar layout atual
+
+* NÃO remover funcionalidades
+
+* Apenas adicionar novas features
+
+* Manter tudo responsivo
+
+* Código organizado e reutilizável
+
+---
+
+## ✨ OBJETIVO FINAL
+
+Transformar o sistema em uma ferramenta mais completa, com:
+
+* visual moderno
+* melhor usabilidade
+* automação na análise de texto
+* experiência mais profissional

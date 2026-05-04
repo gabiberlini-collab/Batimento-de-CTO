@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* ─── Brand + Theme Variables ─────────────────────────────── */
 :root {
   --rosa-vero: #E5006E;
   --bordo: #BF0A30;
@@ -9,49 +10,191 @@
   --branco: #FFFFFF;
   --cinza: #A0A0A0;
   --cinza-escuro: #4F4F4F;
+
+  /* Dark theme (default) */
+  --bg-start: #1a1a2e;
+  --bg-end: #0f0f1a;
+  --text-primary: #e5e7eb;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --card-bg: rgba(255,255,255,0.04);
+  --card-border: rgba(255,255,255,0.08);
+  --input-bg: rgba(255,255,255,0.04);
+  --input-border: rgba(255,255,255,0.12);
+  --input-color: #ffffff;
+  --cell-bg: #020617;
+  --cell-border: rgba(255,255,255,0.08);
+  --textarea-bg: rgba(0,0,0,0.25);
+  --header-shadow: rgba(229,0,110,0.22);
+  --row-error-bg: rgba(239,68,68,0.12);
+  --blob1: rgba(229,0,110,0.08);
+  --blob2: rgba(191,10,48,0.06);
+  --blob3: rgba(245,130,32,0.05);
+  --table-header-color: #9ca3af;
+  --th-letter-spacing: 0.05em;
 }
 
+[data-theme="light"] {
+  --bg-start: #fdf2f8;
+  --bg-end: #fff5f5;
+  --text-primary: #1a1a2e;
+  --text-secondary: #4F4F4F;
+  --text-muted: #9ca3af;
+  --card-bg: rgba(255,255,255,0.75);
+  --card-border: rgba(0,0,0,0.08);
+  --input-bg: rgba(255,255,255,0.85);
+  --input-border: rgba(0,0,0,0.15);
+  --input-color: #1a1a2e;
+  --cell-bg: #f8f0ff;
+  --cell-border: rgba(0,0,0,0.1);
+  --textarea-bg: rgba(255,255,255,0.7);
+  --header-shadow: rgba(229,0,110,0.15);
+  --row-error-bg: rgba(239,68,68,0.08);
+  --blob1: rgba(229,0,110,0.05);
+  --blob2: rgba(191,10,48,0.04);
+  --blob3: rgba(245,130,32,0.03);
+  --table-header-color: #4F4F4F;
+}
+
+/* ─── Base ────────────────────────────────────────────────── */
 @layer base {
-  * {
-    box-sizing: border-box;
-  }
-
-  body {
-    margin: 0;
-    padding: 0;
-  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 0; }
+  option { background: #1a1a2e; color: white; }
+  [data-theme="light"] option { background: #fff; color: #1a1a2e; }
 }
 
+/* ─── Animations ──────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes blobFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50%       { transform: translateY(-20px) scale(1.05); }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease both;
+}
+
+/* ─── Background Blobs ────────────────────────────────────── */
+.bg-blob {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  animation: blobFloat 12s ease-in-out infinite;
+}
+.bg-blob-1 {
+  top: -15%;  right: -8%;
+  width: 520px; height: 520px;
+  background: radial-gradient(circle, var(--blob1), transparent 70%);
+  animation-delay: 0s;
+}
+.bg-blob-2 {
+  bottom: -12%; left: -6%;
+  width: 420px; height: 420px;
+  background: radial-gradient(circle, var(--blob2), transparent 70%);
+  animation-delay: -4s;
+}
+.bg-blob-3 {
+  top: 45%; left: 38%;
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, var(--blob3), transparent 70%);
+  animation-delay: -8s;
+}
+
+/* ─── Buttons ─────────────────────────────────────────────── */
+.btn-gradient {
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
 .btn-gradient:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 0 14px rgba(229, 0, 110, 0.6);
+  transform: translateY(-2px);
+  box-shadow: 0 0 16px rgba(229, 0, 110, 0.55);
+}
+.btn-gradient:active {
+  transform: translateY(0px);
 }
 
-.cell-input:focus {
-  outline: none;
-  border: 1px solid var(--bordo) !important;
-  box-shadow: 0 0 10px rgba(191, 10, 48, 0.6);
-}
-
-.select-status {
-  padding: 8px 12px;
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--input-border);
+  color: var(--text-primary);
+  padding: 6px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  font-size: 13px;
-  outline: none;
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
-  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+.btn-outline:hover {
+  border-color: var(--rosa-vero);
+  color: var(--rosa-vero);
+  box-shadow: 0 0 8px rgba(229, 0, 110, 0.25);
 }
 
-.select-status:hover {
+/* ─── Theme Toggle ────────────────────────────────────────── */
+.theme-toggle {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text-primary);
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 0.18s, box-shadow 0.18s;
+  flex-shrink: 0;
+}
+.theme-toggle:hover {
   border-color: var(--rosa-vero);
   box-shadow: 0 0 8px rgba(229, 0, 110, 0.35);
 }
 
+/* ─── Cell Inputs ─────────────────────────────────────────── */
+.cell-input:focus {
+  outline: none;
+  border: 1px solid var(--bordo) !important;
+  box-shadow: 0 0 10px rgba(191, 10, 48, 0.5);
+}
+
+/* ─── Status Select ───────────────────────────────────────── */
+.select-status {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: border-color 0.18s, box-shadow 0.18s, background 0.18s, color 0.18s;
+}
+.select-status:hover {
+  border-color: var(--rosa-vero);
+  box-shadow: 0 0 8px rgba(229, 0, 110, 0.3);
+}
 .select-status:focus {
   outline: none;
   border-color: var(--bordo);
-  box-shadow: 0 0 10px rgba(191, 10, 48, 0.5);
+  box-shadow: 0 0 10px rgba(191, 10, 48, 0.45);
+}
+
+/* ─── Generic Inputs Focus ────────────────────────────────── */
+.theme-input:focus {
+  outline: none;
+  border-color: var(--rosa-vero) !important;
+  box-shadow: 0 0 8px rgba(229, 0, 110, 0.3);
+}
+.theme-select:focus {
+  outline: none;
+  border-color: var(--rosa-vero) !important;
+}
+
+/* ─── Textarea ────────────────────────────────────────────── */
+.theme-textarea:focus {
+  outline: none;
+  border-color: var(--rosa-vero) !important;
+  box-shadow: 0 0 8px rgba(229, 0, 110, 0.2);
 }
