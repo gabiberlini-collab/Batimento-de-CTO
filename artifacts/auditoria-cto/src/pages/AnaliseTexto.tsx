@@ -14,6 +14,7 @@ interface ResultItem {
   contrato: string;
   sn: string;
   nome: string;
+  numero: string;
 }
 
 const STATUSES = ["OFF LINE", "LINK LOSS", "DYINGGASP"];
@@ -39,13 +40,16 @@ function extrairNome(linha: string): string {
     .trim();
 }
 
-function buscarPorNome(nome: string) {
-  if (!nome) return;
-  const nomeFormatado = encodeURIComponent(
-    nome.replace(/_/g, " ").replace(/\s+/g, " ").trim()
-  );
+function extrairNumero(linha: string): string {
+  if (!linha) return "";
+  const match = linha.match(/\/\s*(\d+)/);
+  return match ? match[1] : "";
+}
+
+function buscarCliente(numero: string) {
+  if (!numero) return;
   window.open(
-    `https://adapter.veronet.com.br/adapter/#/comercial/clientes?search=${nomeFormatado}`,
+    `https://adapter.veronet.com.br/adapter/#/comercial/clientes/${numero}/gerenciar_conexoes`,
     "_blank"
   );
 }
@@ -66,7 +70,8 @@ function processarTexto(text: string): ResultItem[] {
     const snMatch = line.match(/\b[A-Z]{4}[a-z0-9]+\b/);
     const sn = snMatch ? snMatch[0] : "";
     const nome = extrairNome(line);
-    results.push({ status: foundStatus, cto, contrato, sn, nome });
+    const numero = extrairNumero(line);
+    results.push({ status: foundStatus, cto, contrato, sn, nome, numero });
   }
   return results;
 }
@@ -84,12 +89,12 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
   function processar() { setResultados(processarTexto(texto)); }
   function limpar() { setTexto(""); setResultados(null); }
 
-  function abrirTodosPorNome() {
+  function abrirTodos() {
     if (!resultados) return;
-    const comNome = resultados.filter(r => r.nome);
-    if (!comNome.length) return;
-    comNome.forEach(r => buscarPorNome(r.nome));
-    showToast(`✓ ${comNome.length} cliente(s) abertos no Adapter`);
+    const comNumero = resultados.filter(r => r.numero);
+    if (!comNumero.length) return;
+    comNumero.forEach(r => buscarCliente(r.numero));
+    showToast(`✓ ${comNumero.length} cliente(s) abertos no Adapter`);
   }
 
   const statusColor = (s: string) => {
@@ -99,7 +104,7 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
     return "var(--text-primary)";
   };
 
-  const comNome = resultados?.filter(r => r.nome) ?? [];
+  const comNumero = resultados?.filter(r => r.numero) ?? [];
 
   return (
     <div
@@ -191,10 +196,10 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
                   ? `✅ ${resultados.length} cliente${resultados.length !== 1 ? "s" : ""} encontrado${resultados.length !== 1 ? "s" : ""}`
                   : "Nenhuma ocorrência encontrada"}
               </div>
-              {comNome.length > 0 && (
+              {comNumero.length > 0 && (
                 <button
                   className="btn-adapter"
-                  onClick={abrirTodosPorNome}
+                  onClick={abrirTodos}
                   style={btnAdapterStyle}
                 >
                   🔍 Abrir todos no Adapter
@@ -262,11 +267,11 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
                         <td style={tdStyle}>
                           <button
                             className="btn-adapter"
-                            onClick={() => buscarPorNome(r.nome)}
-                            disabled={!r.nome}
-                            style={{ ...btnAdapterStyle, padding: "5px 13px", fontSize: 12, opacity: r.nome ? 1 : 0.35 }}
+                            onClick={() => buscarCliente(r.numero)}
+                            disabled={!r.numero}
+                            style={{ ...btnAdapterStyle, padding: "5px 13px", fontSize: 12, opacity: r.numero ? 1 : 0.35 }}
                           >
-                            🔍 Buscar
+                            🔍 Abrir Cliente
                           </button>
                         </td>
                       </tr>
