@@ -13,12 +13,10 @@ interface ResultItem {
   cto: string;
   contrato: string;
   sn: string;
+  nome: string;
 }
 
 const STATUSES = ["OFF LINE", "LINK LOSS", "DYINGGASP"];
-const ADAPTER_URL = (contrato: string) =>
-  `https://adapter.veronet.com.br/adapter/#/comercial/clientes/${contrato}/gerenciar_conexoes`;
-const NGBILLING_URL = "https://ng.vero.objective.com.br/#/atendimento";
 
 function extractCTO(line: string, status: string): string {
   const upper = line.toUpperCase();
@@ -28,6 +26,28 @@ function extractCTO(line: string, status: string): string {
   const firstWord = after.split(/\s+/)[0] || "";
   const parts = firstWord.split("-");
   return parts.length > 3 ? parts.slice(0, 3).join("-") : firstWord;
+}
+
+function extrairNome(linha: string): string {
+  if (!linha) return "";
+  const partes = linha.split("-");
+  let nomeParte = partes.slice(3).join("-");
+  nomeParte = nomeParte.split("/")[0];
+  return nomeParte
+    .replace(/_/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function buscarPorNome(nome: string) {
+  if (!nome) return;
+  const nomeFormatado = encodeURIComponent(
+    nome.replace(/_/g, " ").replace(/\s+/g, " ").trim()
+  );
+  window.open(
+    `https://adapter.veronet.com.br/adapter/#/comercial/clientes?search=${nomeFormatado}`,
+    "_blank"
+  );
 }
 
 function processarTexto(text: string): ResultItem[] {
@@ -45,7 +65,8 @@ function processarTexto(text: string): ResultItem[] {
     const contrato = numeros.find((n) => n.length >= 6) || "";
     const snMatch = line.match(/\b[A-Z]{4}[a-z0-9]+\b/);
     const sn = snMatch ? snMatch[0] : "";
-    results.push({ status: foundStatus, cto, contrato, sn });
+    const nome = extrairNome(line);
+    results.push({ status: foundStatus, cto, contrato, sn, nome });
   }
   return results;
 }
@@ -63,42 +84,12 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
   function processar() { setResultados(processarTexto(texto)); }
   function limpar() { setTexto(""); setResultados(null); }
 
-  function buscarAdapter(contrato: string) {
-    if (!contrato) return;
-    window.open(ADAPTER_URL(contrato), "_blank");
-  }
-
-  async function buscarNG(contrato: string) {
-    if (!contrato) return;
-    // Try extension
-    try {
-      const cr = (window as unknown as { chrome?: { runtime?: { sendMessage?: (msg: unknown) => void } } }).chrome;
-      if (cr?.runtime?.sendMessage) cr.runtime.sendMessage({ type: "BUSCAR_CONTRATO", contrato });
-    } catch { /* extension not available */ }
-    // Copy to clipboard as fallback
-    try { await navigator.clipboard.writeText(contrato); } catch { /* blocked */ }
-    window.open(NGBILLING_URL, "_blank");
-    showToast(`✓ Contrato ${contrato} copiado — cole no NG`);
-  }
-
-  function abrirTodosAdapter() {
+  function abrirTodosPorNome() {
     if (!resultados) return;
-    const comContrato = resultados.filter(r => r.contrato);
-    if (!comContrato.length) return;
-    comContrato.forEach(r => window.open(ADAPTER_URL(r.contrato), "_blank"));
-    showToast(`✓ ${comContrato.length} cliente(s) abertos no Adapter`);
-  }
-
-  async function abrirTodosNG() {
-    if (!resultados) return;
-    const comContrato = resultados.filter(r => r.contrato);
-    if (!comContrato.length) return;
-    for (const r of comContrato) {
-      try { await navigator.clipboard.writeText(r.contrato); } catch { /* blocked */ }
-      window.open(NGBILLING_URL, "_blank");
-      await new Promise(res => setTimeout(res, 600));
-    }
-    showToast(`✓ ${comContrato.length} aba(s) abertas no NG`);
+    const comNome = resultados.filter(r => r.nome);
+    if (!comNome.length) return;
+    comNome.forEach(r => buscarPorNome(r.nome));
+    showToast(`✓ ${comNome.length} cliente(s) abertos no Adapter`);
   }
 
   const statusColor = (s: string) => {
@@ -108,7 +99,7 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
     return "var(--text-primary)";
   };
 
-  const comContrato = resultados?.filter(r => r.contrato) ?? [];
+  const comNome = resultados?.filter(r => r.nome) ?? [];
 
   return (
     <div
@@ -136,6 +127,7 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
           fontSize: 13, fontWeight: 600, zIndex: 9999,
           boxShadow: "0 4px 20px rgba(229,0,110,0.4)",
           animation: "fadeIn 0.25s ease",
+          whiteSpace: "nowrap",
         }}>
           {toast}
         </div>
@@ -155,11 +147,12 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
             </button>
           </div>
           <p style={{ margin: 0, fontSize: 12, color: "var(--text-muted)" }}>
-            Filtra <strong style={{ color: "#F28AB2" }}>LINK LOSS</strong>,{" "}
+            Filtra{" "}
+            <strong style={{ color: "#F28AB2" }}>LINK LOSS</strong>,{" "}
             <strong style={{ color: "#F58220" }}>OFF LINE</strong> e{" "}
             <strong style={{ color: "#FFD100" }}>DYINGGASP</strong>{" "}
-            — abre direto no <strong style={{ color: "#3b82f6" }}>Adapter</strong> ou no{" "}
-            <strong style={{ color: "var(--laranja)" }}>NG</strong>.
+            — extrai o nome e abre direto no{" "}
+            <strong style={{ color: "#3b82f6" }}>Adapter</strong> com 1 clique.
           </p>
         </div>
 
@@ -171,7 +164,7 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
             style={textareaStyle}
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
-            placeholder={"Cole aqui o output do sistema...\nEx: LINK LOSS JF07-0124-3-ANA 123456 ZTEHa1b2c3"}
+            placeholder={"Cole aqui o output do sistema...\nEx: LINK LOSS JF07-0124-3-ANA_FATIMA_RODRIGUES_/_593262"}
           />
           <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
             <button className="btn-gradient" onClick={processar} style={btnBase}>
@@ -191,100 +184,96 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
         {resultados !== null && (
           <div className="fade-in" style={{ ...cardStyle, marginTop: 15 }}>
 
-            {/* Summary + global actions */}
+            {/* Summary + global action */}
             <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14, flexWrap: "wrap" }}>
               <div style={{ fontSize: 13, fontWeight: 700, color: resultados.length > 0 ? "#4ade80" : "var(--text-muted)", flex: 1 }}>
                 {resultados.length > 0
                   ? `✅ ${resultados.length} cliente${resultados.length !== 1 ? "s" : ""} encontrado${resultados.length !== 1 ? "s" : ""}`
                   : "Nenhuma ocorrência encontrada"}
               </div>
-              {comContrato.length > 0 && (
-                <>
-                  <button
-                    className="btn-adapter"
-                    onClick={abrirTodosAdapter}
-                    style={btnAdapterStyle}
-                  >
-                    🔵 Abrir todos no Adapter
-                  </button>
-                  <button
-                    className="btn-ng"
-                    onClick={abrirTodosNG}
-                    style={btnNgStyle}
-                  >
-                    🟣 Abrir todos no NG
-                  </button>
-                </>
+              {comNome.length > 0 && (
+                <button
+                  className="btn-adapter"
+                  onClick={abrirTodosPorNome}
+                  style={btnAdapterStyle}
+                >
+                  🔍 Abrir todos no Adapter
+                </button>
               )}
             </div>
 
             {resultados.length > 0 && (
-              <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                <thead>
-                  <tr>
-                    <th style={thStyle}>STATUS</th>
-                    <th style={thStyle}>CTO</th>
-                    <th style={thStyle}>CONTRATO</th>
-                    <th style={thStyle}>SN</th>
-                    <th style={thStyle}>AÇÕES</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {resultados.map((r, i) => (
-                    <tr
-                      key={i}
-                      style={{
-                        borderTop: "1px solid var(--card-border)",
-                        background: i % 2 === 0 ? "transparent" : "var(--input-bg)",
-                      }}
-                    >
-                      <td style={tdStyle}>
-                        <span style={{
-                          display: "inline-block",
-                          padding: "2px 8px",
-                          borderRadius: 6,
-                          background: `${statusColor(r.status)}22`,
-                          color: statusColor(r.status),
-                          fontSize: 11,
-                          fontWeight: 700,
-                          letterSpacing: "0.05em",
-                        }}>
-                          {r.status}
-                        </span>
-                      </td>
-                      <td style={{ ...tdStyle, fontFamily: "monospace", color: "var(--rosa-claro)", fontWeight: 600 }}>
-                        {r.cto || <Em />}
-                      </td>
-                      <td style={{ ...tdStyle, fontFamily: "monospace", color: "var(--text-primary)" }}>
-                        {r.contrato || <Em />}
-                      </td>
-                      <td style={{ ...tdStyle, fontFamily: "monospace", color: "var(--amarelo)", fontWeight: 500 }}>
-                        {r.sn || <Em />}
-                      </td>
-                      <td style={{ ...tdStyle }}>
-                        <div style={{ display: "flex", gap: 6 }}>
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr>
+                      <th style={thStyle}>STATUS</th>
+                      <th style={thStyle}>CTO</th>
+                      <th style={thStyle}>NOME</th>
+                      <th style={thStyle}>CONTRATO</th>
+                      <th style={thStyle}>SN</th>
+                      <th style={thStyle}>AÇÃO</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {resultados.map((r, i) => (
+                      <tr
+                        key={i}
+                        style={{
+                          borderTop: "1px solid var(--card-border)",
+                          background: i % 2 === 0 ? "transparent" : "var(--input-bg)",
+                        }}
+                      >
+                        <td style={tdStyle}>
+                          <span style={{
+                            display: "inline-block",
+                            padding: "2px 8px",
+                            borderRadius: 6,
+                            background: `${statusColor(r.status)}22`,
+                            color: statusColor(r.status),
+                            fontSize: 11,
+                            fontWeight: 700,
+                            letterSpacing: "0.05em",
+                          }}>
+                            {r.status}
+                          </span>
+                        </td>
+                        <td style={{ ...tdStyle, fontFamily: "monospace", color: "var(--rosa-claro)", fontWeight: 600 }}>
+                          {r.cto || <Em />}
+                        </td>
+                        <td style={{ ...tdStyle, color: "var(--text-primary)", fontWeight: 500, maxWidth: 220 }}>
+                          {r.nome ? (
+                            <span title={r.nome} style={{
+                              display: "block",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}>
+                              {r.nome}
+                            </span>
+                          ) : <Em />}
+                        </td>
+                        <td style={{ ...tdStyle, fontFamily: "monospace", color: "var(--text-primary)" }}>
+                          {r.contrato || <Em />}
+                        </td>
+                        <td style={{ ...tdStyle, fontFamily: "monospace", color: "var(--amarelo)", fontWeight: 500 }}>
+                          {r.sn || <Em />}
+                        </td>
+                        <td style={tdStyle}>
                           <button
                             className="btn-adapter"
-                            onClick={() => buscarAdapter(r.contrato)}
-                            disabled={!r.contrato}
-                            style={{ ...btnAdapterStyle, padding: "5px 11px", fontSize: 12, opacity: r.contrato ? 1 : 0.35 }}
+                            onClick={() => buscarPorNome(r.nome)}
+                            disabled={!r.nome}
+                            style={{ ...btnAdapterStyle, padding: "5px 13px", fontSize: 12, opacity: r.nome ? 1 : 0.35 }}
                           >
-                            🔵 Adapter
+                            🔍 Buscar
                           </button>
-                          <button
-                            className="btn-ng"
-                            onClick={() => buscarNG(r.contrato)}
-                            disabled={!r.contrato}
-                            style={{ ...btnNgStyle, padding: "5px 11px", fontSize: 12, opacity: r.contrato ? 1 : 0.35 }}
-                          >
-                            🟣 NG
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </div>
         )}
@@ -345,22 +334,9 @@ const btnBase: React.CSSProperties = {
 };
 
 const btnAdapterStyle: React.CSSProperties = {
-  background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
+  background: "linear-gradient(135deg, var(--rosa-vero), var(--bordo))",
   border: "none",
-  padding: "7px 14px",
-  borderRadius: 10,
-  color: "white",
-  cursor: "pointer",
-  fontSize: 13,
-  fontWeight: 600,
-  transition: "transform 0.18s, box-shadow 0.18s",
-  whiteSpace: "nowrap",
-};
-
-const btnNgStyle: React.CSSProperties = {
-  background: "linear-gradient(135deg, var(--laranja), var(--bordo))",
-  border: "none",
-  padding: "7px 14px",
+  padding: "7px 16px",
   borderRadius: 10,
   color: "white",
   cursor: "pointer",

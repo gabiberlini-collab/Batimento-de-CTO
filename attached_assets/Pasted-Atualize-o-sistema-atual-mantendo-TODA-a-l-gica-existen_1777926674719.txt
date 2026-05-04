@@ -1,0 +1,144 @@
+Atualize o sistema atual mantendo TODA a lógica existente intacta. Não remover funcionalidades, apenas adaptar a busca de clientes para funcionar exclusivamente por NOME utilizando o Adapter, além de melhorias visuais.
+
+---
+
+## 🔍 1. BUSCA SOMENTE POR NOME
+
+Alterar toda a lógica de busca de clientes:
+
+* NÃO usar mais contrato para abrir cliente
+* Utilizar apenas o NOME do cliente
+
+Criar função principal:
+
+function buscarPorNome(nome) {
+if (!nome) return;
+
+const nomeFormatado = encodeURIComponent(
+nome
+.replace(/_/g, " ")
+.replace(/\s+/g, " ")
+.trim()
+);
+
+window.open(
+`https://adapter.veronet.com.br/adapter/#/comercial/clientes?search=${nomeFormatado}`,
+"_blank"
+);
+}
+
+---
+
+## 🧠 2. EXTRAÇÃO AUTOMÁTICA DO NOME
+
+A partir do texto analisado (clientes desconectados), extrair automaticamente o nome do cliente.
+
+Exemplo de entrada:
+
+JF07-0124-3-ANA_FATIMA_RODRIGUES_MARTINS_/_593262
+
+Regras:
+
+* ignorar tudo antes do nome
+* ignorar números finais
+* pegar somente o nome
+* remover "*/*"
+* substituir "_" por espaço
+
+Criar função:
+
+function extrairNome(texto) {
+if (!texto) return "";
+
+const partes = texto.split("-");
+let nomeParte = partes.slice(3).join("-");
+
+nomeParte = nomeParte.split("/")[0];
+
+return nomeParte
+.replace(/_/g, " ")
+.replace(/\s+/g, " ")
+.trim();
+}
+
+---
+
+## 📊 3. BOTÃO POR CLIENTE
+
+Na tabela de resultados:
+
+Adicionar botão:
+
+<button onclick="buscarPorNome(nomeCliente)">
+  🔍 Buscar
+</button>
+
+Onde:
+
+nomeCliente = extrairNome(linhaTexto)
+
+---
+
+## 🚀 4. BOTÃO "ABRIR TODOS"
+
+Adicionar botão global:
+
+"Abrir todos (por nome)"
+
+function abrirTodosPorNome(lista) {
+lista.forEach(item => {
+const nome = extrairNome(item);
+if (nome) buscarPorNome(nome);
+});
+}
+
+---
+
+## 🎨 5. MELHORIA VISUAL
+
+* Aplicar cores da empresa:
+
+  * Rosa #E5006E
+  * Bordo #BF0A30
+  * Laranja #F58220
+  * Amarelo #FFD100
+
+* Botão buscar:
+
+  * cor principal (rosa)
+  * hover com scale leve
+  * sombra suave
+
+* Adicionar animações:
+
+  * fade-in
+  * transições suaves
+
+---
+
+## 🌗 6. DARK MODE MELHORADO
+
+* Melhorar contraste
+* Usar gradiente leve no fundo
+* Botões com cores vibrantes (não cinza)
+
+---
+
+## 🏁 7. RESULTADO FINAL
+
+Sistema deve:
+
+* extrair nome automaticamente
+* pesquisar direto no Adapter
+* abrir cliente com 1 clique
+* não depender de contrato
+* não depender de extensão
+* ser rápido e funcional
+
+---
+
+## ⚠️ REGRAS
+
+* NÃO alterar lógica existente
+* NÃO quebrar funcionalidades atuais
+* apenas adicionar melhorias
