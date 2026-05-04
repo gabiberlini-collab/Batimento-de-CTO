@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+:root {
+  --rosa-vero: #E5006E;
+  --bordo: #BF0A30;
+  --rosa-claro: #F28AB2;
+  --laranja: #F58220;
+  --amarelo: #FFD100;
+  --branco: #FFFFFF;
+  --cinza: #A0A0A0;
+  --cinza-escuro: #4F4F4F;
+}
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -13,11 +24,34 @@
 
 .btn-gradient:hover {
   transform: translateY(-1px);
-  box-shadow: 0 0 12px rgba(124, 58, 237, 0.6);
+  box-shadow: 0 0 14px rgba(229, 0, 110, 0.6);
 }
 
 .cell-input:focus {
   outline: none;
-  border: 1px solid #7c3aed !important;
-  box-shadow: 0 0 10px rgba(124, 58, 237, 0.8);
+  border: 1px solid var(--bordo) !important;
+  box-shadow: 0 0 10px rgba(191, 10, 48, 0.6);
+}
+
+.select-status {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+
+.select-status:hover {
+  border-color: var(--rosa-vero);
+  box-shadow: 0 0 8px rgba(229, 0, 110, 0.35);
+}
+
+.select-status:focus {
+  outline: none;
+  border-color: var(--bordo);
+  box-shadow: 0 0 10px rgba(191, 10, 48, 0.5);
 }

@@ -85,12 +85,27 @@ function validar(portas: PortaData[]): PortaData[] {
   }));
 }
 
+const STATUS_OPTIONS = [
+  "Verificando automaticamente",
+  "Verificado Parcial",
+  "Verificado",
+  "CTO Cheia",
+];
+
+function getStatusStyle(status: string): React.CSSProperties {
+  if (status === "Verificado Parcial") return { color: "#F28AB2" };
+  if (status === "Verificado") return { color: "#FFD100" };
+  if (status === "CTO Cheia") return { background: "#BF0A30", color: "#FFFFFF" };
+  return { color: "#FFFFFF" };
+}
+
 export default function AuditoriaCTO() {
   const today = new Date().toLocaleDateString("pt-BR");
   const [data, setData] = useState(today);
   const [inicial, setInicial] = useState("");
   const [ticket, setTicket] = useState("");
   const [rota, setRota] = useState("");
+  const [status, setStatus] = useState("Verificando automaticamente");
   const [modo, setModo] = useState("auto");
   const [lacresText, setLacresText] = useState("");
   const [textoSistema, setTextoSistema] = useState("");
@@ -121,7 +136,7 @@ export default function AuditoriaCTO() {
   }
 
   async function copiar() {
-    const txt = `Verificada - ${data} - ${inicial} - Ticket: #${ticket} - ${rota}`;
+    const txt = `${status} - ${data} - ${inicial} - Ticket: #${ticket} - ${rota}`;
     try {
       await navigator.clipboard.writeText(txt);
       setCopiado(true);
@@ -148,9 +163,9 @@ export default function AuditoriaCTO() {
     >
       <div style={{ maxWidth: 1400, margin: "auto", padding: 20 }}>
 
-        {/* Header card with glow */}
+        {/* Header card */}
         <div style={headerStyle}>
-          <h1 style={{ fontSize: 18, margin: "0 0 15px 0", color: "#a78bfa" }}>
+          <h1 style={{ fontSize: 18, margin: "0 0 15px 0", color: "#F28AB2" }}>
             🔎 Auditoria CTO
           </h1>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -176,8 +191,20 @@ export default function AuditoriaCTO() {
               style={{ ...inputStyle, flex: 1, minWidth: 100 }}
               value={rota}
               onChange={(e) => setRota(e.target.value)}
-              placeholder="Nome da rota"
+              placeholder="Rota, Slot e PON"
             />
+            <select
+              className="select-status"
+              style={{ ...getStatusStyle(status) }}
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              {STATUS_OPTIONS.map((opt) => (
+                <option key={opt} value={opt} style={{ background: "#1a1a2e", color: "white" }}>
+                  {opt}
+                </option>
+              ))}
+            </select>
             <select
               style={inputStyle}
               value={modo}
@@ -301,7 +328,7 @@ const headerStyle: React.CSSProperties = {
   borderRadius: 20,
   padding: 20,
   marginBottom: 20,
-  boxShadow: "0 0 40px rgba(124,58,237,0.25)",
+  boxShadow: "0 0 40px rgba(229,0,110,0.2)",
 };
 
 const inputStyle: React.CSSProperties = {
@@ -315,7 +342,7 @@ const inputStyle: React.CSSProperties = {
 };
 
 const btnStyle: React.CSSProperties = {
-  background: "linear-gradient(135deg, #7c3aed, #3b82f6)",
+  background: "linear-gradient(135deg, #E5006E, #BF0A30)",
   border: "none",
   padding: "8px 14px",
   borderRadius: 10,
