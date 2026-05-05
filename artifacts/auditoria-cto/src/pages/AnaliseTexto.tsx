@@ -15,6 +15,7 @@ interface ResultItem {
   sn: string;
   nome: string;
   numero: string;
+  linha: string;
 }
 
 const STATUSES = ["OFF LINE", "LINK LOSS", "DYINGGASP"];
@@ -63,20 +64,29 @@ function processarTexto(text: string): ResultItem[] {
     const snMatch = line.match(/\b[A-Z]{4}[a-z0-9]+\b/);
     const sn = snMatch ? snMatch[0] : "";
     const { numero, nome } = extrairDados(line);
-    results.push({ status: foundStatus, cto, contrato, sn, nome, numero });
+    results.push({ status: foundStatus, cto, contrato, sn, nome, numero, linha: line });
   }
   return results;
 }
 
 /* ─── Action helpers ──────────────────────────────────────── */
 
-function buscarAdapter(nome: string) {
+function extrairNome(textoCompleto: string): string {
+  const { nome } = extrairDados(textoCompleto);
+  return nome;
+}
+
+function buscarAdapter(textoCompleto: string) {
+  const nome = extrairNome(textoCompleto);
+  console.log("Nome:", nome);
   if (!nome) return;
   try { navigator.clipboard.writeText(nome); } catch { /* blocked */ }
   window.open("https://adapter.veronet.com.br/adapter/#/comercial/clientes", "_blank");
 }
 
-function buscarNG(nome: string) {
+function buscarNG(textoCompleto: string) {
+  const nome = extrairNome(textoCompleto);
+  console.log("Nome:", nome);
   if (!nome) return;
   try { navigator.clipboard.writeText(nome); } catch { /* blocked */ }
   window.open(NGBILLING_URL, "_blank");
@@ -101,8 +111,7 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
     if (!resultados) return;
     const lista = resultados.filter(r => r.nome);
     if (!lista.length) return;
-    // copy last name to clipboard; open one tab per client
-    lista.forEach(r => buscarAdapter(r.nome));
+    lista.forEach(r => buscarAdapter(r.linha));
     showToast(`✓ ${lista.length} aba(s) abertas no Adapter — nome copiado`);
   }
 
@@ -110,7 +119,7 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
     if (!resultados) return;
     const lista = resultados.filter(r => r.nome);
     if (!lista.length) return;
-    lista.forEach(r => buscarNG(r.nome));
+    lista.forEach(r => buscarNG(r.linha));
     showToast(`✓ ${lista.length} aba(s) abertas no NG — nome copiado`);
   }
 
@@ -281,7 +290,7 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
                           <div style={{ display: "flex", gap: 6 }}>
                             <button
                               className="btn-adapter"
-                              onClick={() => { buscarAdapter(r.nome); showToast(`✓ "${r.nome}" copiado — cole no Adapter`); }}
+                              onClick={() => { buscarAdapter(r.linha); showToast(`✓ "${r.nome}" copiado — cole no Adapter`); }}
                               disabled={!r.nome}
                               title={r.nome ? `Copiar "${r.nome}" e abrir Adapter` : "Nome não encontrado"}
                               style={{ ...btnAdapterStyle, opacity: r.nome ? 1 : 0.3 }}
@@ -290,7 +299,7 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
                             </button>
                             <button
                               className="btn-ng"
-                              onClick={() => { buscarNG(r.nome); showToast(`✓ "${r.nome}" copiado — cole no NG`); }}
+                              onClick={() => { buscarNG(r.linha); showToast(`✓ "${r.nome}" copiado — cole no NG`); }}
                               disabled={!r.nome}
                               title={r.nome ? `Copiar "${r.nome}" e abrir NG` : "Nome não encontrado"}
                               style={{ ...btnNgStyle, opacity: r.nome ? 1 : 0.3 }}
