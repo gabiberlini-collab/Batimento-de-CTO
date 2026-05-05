@@ -41,6 +41,7 @@ function extrairDados(linha: string): { numero: string; nome: string } {
   const partes = linha.split("-");
   let nome = partes.slice(3).join("-");
   nome = nome.split("/")[0];
+  nome = nome.replace(/\d+/g, "");
   nome = nome.replace(/_/g, " ").replace(/\s+/g, " ").trim();
 
   return { numero, nome };
@@ -72,7 +73,7 @@ function processarTexto(text: string): ResultItem[] {
 function buscarAdapter(nome: string) {
   if (!nome) return;
   try { navigator.clipboard.writeText(nome); } catch { /* blocked */ }
-  window.open("https://adapter.veronet.com.br/adapter/#/home/old", "_blank");
+  window.open("https://adapter.veronet.com.br/adapter/#/comercial/clientes", "_blank");
 }
 
 function buscarNG(nome: string) {
