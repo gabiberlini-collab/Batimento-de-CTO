@@ -38,8 +38,8 @@ function extrairDados(linha: string): { numero: string; nome: string } {
   const numeroMatch = linha.match(/\/\s*(\d+)/);
   const numero = numeroMatch ? numeroMatch[1] : "";
 
-  const partes = linha.split("-");
-  let nome = partes.slice(3).join("-");
+  const matchNome = linha.match(/-(?:[^-]*-){1,}([^/]+)/);
+  let nome = matchNome ? matchNome[1] : linha;
   nome = nome.split("/")[0];
   nome = nome.replace(/\d+/g, "");
   nome = nome.replace(/_/g, " ").replace(/\s+/g, " ").trim();
