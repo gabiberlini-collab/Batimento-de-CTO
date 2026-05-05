@@ -1,0 +1,216 @@
+Atualize o sistema mantendo TODA a lógica existente intacta.
+
+Corrigir extração de nome, melhorar abertura de sistemas, ajustar design e adicionar novas funcionalidades.
+
+---
+
+## 🧠 1. EXTRAÇÃO INTELIGENTE DE NOME
+
+O sistema deve identificar automaticamente o nome do cliente dentro de qualquer texto, independentemente do formato.
+
+Regra:
+
+* nomes estão em MAIÚSCULO
+* separados por "_"
+* NÃO possuem números
+* devem ignorar códigos técnicos
+
+Implementar:
+
+function extrairNome(texto) {
+if (!texto) return "";
+
+// pega sequências tipo NOME_SOBRENOME_SOBRENOME
+const match = texto.match(/[A-ZÀ-Ÿ]+(?:_[A-ZÀ-Ÿ]+){1,}/);
+
+if (!match) return "";
+
+return match[0]
+.replace(/_/g, " ")
+.trim();
+}
+
+---
+
+## 🔍 2. BOTÕES DE BUSCA
+
+Adapter:
+
+function buscarAdapter(texto) {
+const nome = extrairNome(texto);
+
+if (!nome) return;
+
+navigator.clipboard.writeText(nome);
+
+window.open(
+"https://adapter.veronet.com.br/adapter/#/comercial/clientes",
+"_blank"
+);
+}
+
+NG:
+
+function buscarNG(texto) {
+const nome = extrairNome(texto);
+
+if (!nome) return;
+
+navigator.clipboard.writeText(nome);
+
+window.open(
+"https://ng.vero.objective.com.br/#/atendimento",
+"_blank"
+);
+}
+
+---
+
+## 📊 3. CLIENTES DESCONECTADOS
+
+Identificar automaticamente:
+
+* OFF LINE
+* DYINGGASP
+* LINK LOSS
+
+Listar somente esses clientes com:
+
+Nome | Botão Adapter | Botão NG
+
+---
+
+## 📄 4. BATIMENTO DE CTO
+
+Entrada:
+
+* Texto do sistema (UNM)
+* Lacres
+
+Formato de lacres:
+
+Porta 1:
+Porta 2:
+...
+Porta 16:
+
+Sistema deve:
+
+* identificar portas ocupadas
+* extrair SN automaticamente
+* associar porta + SN
+* indicar "sem lacre"
+
+---
+
+## 🧾 5. CABEÇALHO AUTOMÁTICO
+
+Formato final:
+
+Verificado Parcial - DATA - INICIAL - Ticket: #NUMERO - ROTA - SLOT/PON
+
+Regras:
+
+* #000 → apenas número
+* dropdown:
+
+  * Verificado
+  * Verificado Parcial
+  * CTO Cheia
+
+---
+
+## 🎨 6. DESIGN PROFISSIONAL
+
+Ajustar visual para menos “feminino”:
+
+Base:
+
+* fundo: #0f172a
+* cards: #1e293b
+* bordas: #334155
+
+Destaques:
+
+* rosa: #E5006E (uso moderado)
+* laranja: #F58220
+* amarelo: #FFD100
+
+---
+
+## ✨ 7. ANIMAÇÕES
+
+Adicionar:
+
+* hover com scale
+* fade-in
+* transições suaves
+
+---
+
+## 📘 8. ABA AJUDA (SIMPLIFICADA)
+
+Criar aba com:
+
+Batimento:
+
+* Texto → colar sistema
+* Lacres → preencher
+* Ticket → número
+* Rota → preencher
+
+Desconectados:
+
+* colar texto
+* clicar Adapter ou NG
+* colar nome
+
+---
+
+## 🆕 9. ABA "Comparador de texto litoral"
+
+Criar tela com:
+
+* dois campos lado a lado
+* botão "Comparar"
+* exibir diferenças
+
+Implementar:
+
+function comparar() {
+const t1 = document.getElementById("texto1").value.split("\n");
+const t2 = document.getElementById("texto2").value.split("\n");
+
+let resultado = [];
+
+t1.forEach(l => {
+if (!t2.includes(l)) resultado.push("REMOVIDO: " + l);
+});
+
+t2.forEach(l => {
+if (!t1.includes(l)) resultado.push("ADICIONADO: " + l);
+});
+
+document.getElementById("resultado").innerHTML = resultado.join("<br>");
+}
+
+---
+
+## 🚀 10. RESULTADO FINAL
+
+Sistema deve:
+
+* extrair nome corretamente em qualquer padrão
+* copiar automaticamente
+* abrir Adapter ou NG
+* manter fluxo simples
+* design profissional
+* incluir comparador
+
+---
+
+## ⚠️ REGRAS
+
+* NÃO usar posição fixa para extrair nome
+* NÃO depender de "-"
+* NÃO quebrar lógica existente

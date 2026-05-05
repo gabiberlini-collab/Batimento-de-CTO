@@ -7,6 +7,7 @@ interface Props {
   toggleTheme: () => void;
   onNavigateToAuditoria: () => void;
   onNavigateToAjuda: () => void;
+  onNavigateToComparador: () => void;
 }
 
 interface ResultItem {
@@ -74,12 +75,10 @@ function processarTexto(text: string): ResultItem[] {
 
 function extrairNome(textoCompleto: string): string {
   if (!textoCompleto) return "";
-  const partes = textoCompleto.split("-");
-  let nome = partes.slice(3).join("-");
-  nome = nome.split("/")[0];
-  nome = nome.replace(/\b(HG\d+|AN\d+|FHTT\w+|ZTE\w+|HWTC\w+|GPON|ONU|SN|AD\.A|HGV)\b/gi, "");
-  nome = nome.replace(/\d+/g, "");
-  return nome.replace(/_/g, " ").replace(/\s+/g, " ").trim();
+  // Match sequences of uppercase words joined by underscores (min 2 words = actual name)
+  const match = textoCompleto.match(/[A-ZÀ-Ÿ]+(?:_[A-ZÀ-Ÿ]+){1,}/);
+  if (!match) return "";
+  return match[0].replace(/_/g, " ").trim();
 }
 
 function buscarAdapter(textoCompleto: string) {
@@ -100,7 +99,7 @@ function buscarNG(textoCompleto: string) {
 
 /* ─── Component ───────────────────────────────────────────── */
 
-export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria, onNavigateToAjuda }: Props) {
+export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria, onNavigateToAjuda, onNavigateToComparador }: Props) {
   const [texto, setTexto] = useState("");
   const [resultados, setResultados] = useState<ResultItem[] | null>(null);
   const [toast, setToast] = useState("");
@@ -178,6 +177,7 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
               👥 Clientes Desconectados
             </h1>
             <button className="btn-outline" onClick={onNavigateToAuditoria}>← Batimento de CTO</button>
+            <button className="btn-outline" onClick={onNavigateToComparador}>🔀 Comparador</button>
             <button className="btn-outline" onClick={onNavigateToAjuda}>📘 Ajuda</button>
             <button className="theme-toggle" onClick={toggleTheme} title="Alternar tema">
               {theme === "dark" ? "☀️" : "🌙"}

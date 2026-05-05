@@ -76,10 +76,11 @@ interface Props {
   toggleTheme: () => void;
   onNavigateToAnalise: () => void;
   onNavigateToAjuda: () => void;
+  onNavigateToComparador: () => void;
   onLogout: () => void;
 }
 
-export default function AuditoriaCTO({ inicialProp = "", theme, toggleTheme, onNavigateToAnalise, onNavigateToAjuda, onLogout }: Props) {
+export default function AuditoriaCTO({ inicialProp = "", theme, toggleTheme, onNavigateToAnalise, onNavigateToAjuda, onNavigateToComparador, onLogout }: Props) {
   const today = new Date().toLocaleDateString("pt-BR");
   const [data, setData]             = useState(today);
   const [inicial, setInicial]       = useState(inicialProp);
@@ -154,6 +155,9 @@ export default function AuditoriaCTO({ inicialProp = "", theme, toggleTheme, onN
             </h1>
             <button className="btn-outline" onClick={onNavigateToAnalise}>
               📊 Análise de Texto
+            </button>
+            <button className="btn-outline" onClick={onNavigateToComparador}>
+              🔀 Comparador
             </button>
             <button className="btn-outline" onClick={onNavigateToAjuda}>
               📘 Ajuda

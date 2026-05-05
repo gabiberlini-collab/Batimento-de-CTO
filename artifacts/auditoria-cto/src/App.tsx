@@ -3,8 +3,9 @@ import Login from "@/pages/Login";
 import AuditoriaCTO from "@/pages/AuditoriaCTO";
 import AnaliseTexto from "@/pages/AnaliseTexto";
 import Ajuda from "@/pages/Ajuda";
+import Comparador from "@/pages/Comparador";
 
-type Page = "login" | "auditoria" | "analise" | "ajuda";
+type Page = "login" | "auditoria" | "analise" | "ajuda" | "comparador";
 type Theme = "dark" | "light";
 
 export default function App() {
@@ -40,6 +41,13 @@ export default function App() {
     setPage("login");
   }
 
+  const nav = {
+    auditoria:  () => setPage("auditoria"),
+    analise:    () => setPage("analise"),
+    ajuda:      () => setPage("ajuda"),
+    comparador: () => setPage("comparador"),
+  };
+
   return (
     <div data-theme={theme} style={{ minHeight: "100vh" }}>
       {page === "login" && (
@@ -50,8 +58,9 @@ export default function App() {
           inicialProp={inicial}
           theme={theme}
           toggleTheme={toggleTheme}
-          onNavigateToAnalise={() => setPage("analise")}
-          onNavigateToAjuda={() => setPage("ajuda")}
+          onNavigateToAnalise={nav.analise}
+          onNavigateToAjuda={nav.ajuda}
+          onNavigateToComparador={nav.comparador}
           onLogout={handleLogout}
         />
       )}
@@ -59,16 +68,26 @@ export default function App() {
         <AnaliseTexto
           theme={theme}
           toggleTheme={toggleTheme}
-          onNavigateToAuditoria={() => setPage("auditoria")}
-          onNavigateToAjuda={() => setPage("ajuda")}
+          onNavigateToAuditoria={nav.auditoria}
+          onNavigateToAjuda={nav.ajuda}
+          onNavigateToComparador={nav.comparador}
         />
       )}
       {page === "ajuda" && (
         <Ajuda
           theme={theme}
           toggleTheme={toggleTheme}
-          onNavigateToAuditoria={() => setPage("auditoria")}
-          onNavigateToAnalise={() => setPage("analise")}
+          onNavigateToAuditoria={nav.auditoria}
+          onNavigateToAnalise={nav.analise}
+        />
+      )}
+      {page === "comparador" && (
+        <Comparador
+          theme={theme}
+          toggleTheme={toggleTheme}
+          onNavigateToAuditoria={nav.auditoria}
+          onNavigateToAnalise={nav.analise}
+          onNavigateToAjuda={nav.ajuda}
         />
       )}
     </div>
