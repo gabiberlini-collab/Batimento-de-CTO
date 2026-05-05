@@ -1,0 +1,209 @@
+Atualize o sistema mantendo TODA a lógica existente intacta.
+
+Implementar correções completas de extração de nome, melhoria visual, organização do fluxo de batimento e criação de aba de ajuda/tutorial.
+
+---
+
+## 🧠 1. EXTRAÇÃO CORRETA DO NOME (CORRIGIDO)
+
+Corrigir a função para pegar somente o nome do cliente e remover dados técnicos.
+
+function extrairNome(texto) {
+if (!texto) return "";
+
+// pega a parte depois do último "-"
+let partes = texto.split("-");
+let nome = partes.slice(3).join("-");
+
+// corta no /
+nome = nome.split("/")[0];
+
+// remove palavras técnicas comuns
+nome = nome.replace(/\b(HG\d+|AN\d+|FHTT\w+|ZTE\w+|HWTC\w+|GPON|ONU|SN|AD.A|HGV)\b/g, "");
+
+// remove números soltos
+nome = nome.replace(/\d+/g, "");
+
+return nome
+.replace(/_/g, " ")
+.replace(/\s+/g, " ")
+.trim();
+}
+
+---
+
+## 🔍 2. BOTÕES DE BUSCA
+
+Adapter:
+
+function buscarAdapter(texto) {
+const nome = extrairNome(texto);
+navigator.clipboard.writeText(nome);
+
+window.open(
+"https://adapter.veronet.com.br/adapter/#/comercial/clientes",
+"_blank"
+);
+}
+
+NG:
+
+function buscarNG(texto) {
+const nome = extrairNome(texto);
+navigator.clipboard.writeText(nome);
+
+window.open(
+"https://ng.vero.objective.com.br/#/atendimento",
+"_blank"
+);
+}
+
+---
+
+## 📊 3. BATIMENTO DE CTO (LÓGICA)
+
+Entrada:
+
+* Texto do sistema (UNM)
+* Lista de lacres
+
+Lacres padrão:
+
+Porta 1:
+Porta 2:
+Porta 3:
+Porta 4:
+Porta 5:
+Porta 6:
+Porta 7:
+Porta 8:
+Porta 9:
+Porta 10:
+Porta 11:
+Porta 12:
+Porta 13:
+Porta 14:
+Porta 15:
+Porta 16:
+
+Sistema deve:
+
+* identificar portas ocupadas
+* extrair SN automaticamente
+* vincular SN à porta
+* destacar "sem lacre"
+
+---
+
+## 📄 4. CABEÇALHO AUTOMÁTICO
+
+Formato:
+
+Verificado Parcial - DATA - INICIAL - Ticket: #NUMERO - ROTA - SLOT/PON
+
+Exemplo:
+
+Verificado Parcial - 05/05/2026 - GB - Ticket: #598123 - JFA.11 - 1/7
+
+Regras:
+
+* campo #000 → apenas número do ticket
+* rota → preenchida manual
+* dropdown:
+
+  * Verificado
+  * Verificado Parcial
+  * CTO Cheia
+
+---
+
+## 🚨 5. CLIENTES DESCONECTADOS
+
+Ao colar texto:
+
+* identificar:
+
+  * OFF LINE
+  * DYINGGASP
+  * LINK LOSS
+
+Mostrar lista com botão:
+
+Adapter | NG
+
+---
+
+## 🎨 6. MELHORIA VISUAL (MENOS FEMININO)
+
+Manter paleta mas ajustar:
+
+* reduzir rosa dominante
+* usar mais:
+
+  * grafite escuro
+  * azul escuro
+  * detalhes em rosa só em destaque
+
+Exemplo:
+
+* fundo: #0f172a
+* cards: #1e293b
+* botões:
+
+  * primário: #E5006E (menos saturado)
+  * secundário: #334155
+
+Adicionar:
+
+* sombras suaves
+* bordas arredondadas
+* animação leve
+
+---
+
+## 📘 7. ABA "AJUDA / TUTORIAL"
+
+Criar nova aba com:
+
+Título:
+"Como usar o sistema"
+
+Conteúdo:
+
+1. Batimento de CTO:
+
+* colar texto do sistema
+* preencher lacres
+* conferir SN
+* copiar resultado
+
+2. Clientes desconectados:
+
+* colar texto
+* clicar em Adapter ou NG
+* colar nome no sistema
+
+3. Dicas:
+
+* sempre conferir SN
+* verificar lacres corretamente
+
+---
+
+## 🚀 8. EXPERIÊNCIA FINAL
+
+Sistema deve:
+
+* copiar nome automaticamente
+* abrir sistema correto
+* facilitar batimento completo
+* reduzir erros operacionais
+* manter interface profissional
+
+---
+
+## ⚠️ REGRAS
+
+* NÃO quebrar lógica atual
+* NÃO usar extensão
+* NÃO tentar automação externa

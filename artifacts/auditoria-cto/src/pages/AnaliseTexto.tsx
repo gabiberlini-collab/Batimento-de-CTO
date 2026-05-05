@@ -6,6 +6,7 @@ interface Props {
   theme: Theme;
   toggleTheme: () => void;
   onNavigateToAuditoria: () => void;
+  onNavigateToAjuda: () => void;
 }
 
 interface ResultItem {
@@ -72,8 +73,13 @@ function processarTexto(text: string): ResultItem[] {
 /* ─── Action helpers ──────────────────────────────────────── */
 
 function extrairNome(textoCompleto: string): string {
-  const { nome } = extrairDados(textoCompleto);
-  return nome;
+  if (!textoCompleto) return "";
+  const partes = textoCompleto.split("-");
+  let nome = partes.slice(3).join("-");
+  nome = nome.split("/")[0];
+  nome = nome.replace(/\b(HG\d+|AN\d+|FHTT\w+|ZTE\w+|HWTC\w+|GPON|ONU|SN|AD\.A|HGV)\b/gi, "");
+  nome = nome.replace(/\d+/g, "");
+  return nome.replace(/_/g, " ").replace(/\s+/g, " ").trim();
 }
 
 function buscarAdapter(textoCompleto: string) {
@@ -94,7 +100,7 @@ function buscarNG(textoCompleto: string) {
 
 /* ─── Component ───────────────────────────────────────────── */
 
-export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria }: Props) {
+export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria, onNavigateToAjuda }: Props) {
   const [texto, setTexto] = useState("");
   const [resultados, setResultados] = useState<ResultItem[] | null>(null);
   const [toast, setToast] = useState("");
@@ -172,6 +178,7 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
               👥 Clientes Desconectados
             </h1>
             <button className="btn-outline" onClick={onNavigateToAuditoria}>← Batimento de CTO</button>
+            <button className="btn-outline" onClick={onNavigateToAjuda}>📘 Ajuda</button>
             <button className="theme-toggle" onClick={toggleTheme} title="Alternar tema">
               {theme === "dark" ? "☀️" : "🌙"}
             </button>

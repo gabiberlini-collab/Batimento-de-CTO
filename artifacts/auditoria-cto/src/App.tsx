@@ -2,8 +2,9 @@ import { useState, useEffect } from "react";
 import Login from "@/pages/Login";
 import AuditoriaCTO from "@/pages/AuditoriaCTO";
 import AnaliseTexto from "@/pages/AnaliseTexto";
+import Ajuda from "@/pages/Ajuda";
 
-type Page = "login" | "auditoria" | "analise";
+type Page = "login" | "auditoria" | "analise" | "ajuda";
 type Theme = "dark" | "light";
 
 export default function App() {
@@ -50,6 +51,7 @@ export default function App() {
           theme={theme}
           toggleTheme={toggleTheme}
           onNavigateToAnalise={() => setPage("analise")}
+          onNavigateToAjuda={() => setPage("ajuda")}
           onLogout={handleLogout}
         />
       )}
@@ -58,6 +60,15 @@ export default function App() {
           theme={theme}
           toggleTheme={toggleTheme}
           onNavigateToAuditoria={() => setPage("auditoria")}
+          onNavigateToAjuda={() => setPage("ajuda")}
+        />
+      )}
+      {page === "ajuda" && (
+        <Ajuda
+          theme={theme}
+          toggleTheme={toggleTheme}
+          onNavigateToAuditoria={() => setPage("auditoria")}
+          onNavigateToAnalise={() => setPage("analise")}
         />
       )}
     </div>

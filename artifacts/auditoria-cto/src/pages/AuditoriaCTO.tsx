@@ -75,15 +75,17 @@ interface Props {
   theme: Theme;
   toggleTheme: () => void;
   onNavigateToAnalise: () => void;
+  onNavigateToAjuda: () => void;
   onLogout: () => void;
 }
 
-export default function AuditoriaCTO({ inicialProp = "", theme, toggleTheme, onNavigateToAnalise, onLogout }: Props) {
+export default function AuditoriaCTO({ inicialProp = "", theme, toggleTheme, onNavigateToAnalise, onNavigateToAjuda, onLogout }: Props) {
   const today = new Date().toLocaleDateString("pt-BR");
   const [data, setData]             = useState(today);
   const [inicial, setInicial]       = useState(inicialProp);
   const [ticket, setTicket]         = useState("");
   const [rota, setRota]             = useState("");
+  const [slotPon, setSlotPon]       = useState("");
   const [status, setStatus]         = useState("Verificado Parcial");
   const [modo, setModo]             = useState("auto");
   const [lacresText, setLacresText] = useState("");
@@ -110,7 +112,8 @@ export default function AuditoriaCTO({ inicialProp = "", theme, toggleTheme, onN
   }
 
   async function copiar() {
-    const txt = `${status} - ${data} - ${inicial} - Ticket: #${ticket} - ${rota}`;
+    const parts = [status, data, inicial, `Ticket: #${ticket}`, rota, slotPon].filter(Boolean);
+    const txt = parts.join(" - ");
     try {
       await navigator.clipboard.writeText(txt);
       setCopiado(true);
@@ -152,6 +155,9 @@ export default function AuditoriaCTO({ inicialProp = "", theme, toggleTheme, onN
             <button className="btn-outline" onClick={onNavigateToAnalise}>
               📊 Análise de Texto
             </button>
+            <button className="btn-outline" onClick={onNavigateToAjuda}>
+              📘 Ajuda
+            </button>
             <button className="btn-outline" onClick={onLogout}>
               Sair
             </button>
@@ -184,10 +190,17 @@ export default function AuditoriaCTO({ inicialProp = "", theme, toggleTheme, onN
             />
             <input
               className="theme-input"
-              style={{ ...inputStyle, flex: 1, minWidth: 100 }}
+              style={{ ...inputStyle, flex: 1, minWidth: 90 }}
               value={rota}
               onChange={(e) => setRota(e.target.value)}
-              placeholder="Rota, Slot e PON"
+              placeholder="Rota (ex: JFA.11)"
+            />
+            <input
+              className="theme-input"
+              style={{ ...inputStyle, width: 90 }}
+              value={slotPon}
+              onChange={(e) => setSlotPon(e.target.value)}
+              placeholder="Slot/PON"
             />
             <select
               className="select-status"
