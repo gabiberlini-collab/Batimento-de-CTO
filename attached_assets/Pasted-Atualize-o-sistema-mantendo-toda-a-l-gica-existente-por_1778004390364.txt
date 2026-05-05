@@ -1,0 +1,177 @@
+Atualize o sistema mantendo toda a lógica existente, porém corrigindo UX, comparador, fluxo de busca e design para padrão profissional.
+
+---
+
+## 🧠 1. EXTRAÇÃO DE NOME (MANTER)
+
+Manter a função atual que já está funcionando corretamente para copiar apenas o nome.
+
+---
+
+## 🌐 2. SELETOR DE REGIONAL (OBRIGATÓRIO)
+
+Remover lógica automática de Adapter/NG.
+
+Adicionar seletor global:
+
+<select id="regional">
+  <option value="adapter">MG (Adapter)</option>
+  <option value="ng">Outras Regionais (NG)</option>
+</select>
+
+Salvar no localStorage:
+
+localStorage.setItem("regional", value)
+
+---
+
+## 🔍 3. FUNÇÃO DE BUSCA FINAL
+
+function buscarCliente(texto) {
+const nome = extrairNome(texto);
+const regional = localStorage.getItem("regional") || "adapter";
+
+if (!nome) return;
+
+navigator.clipboard.writeText(nome);
+
+if (regional === "adapter") {
+window.open("https://adapter.veronet.com.br/adapter/#/comercial/clientes", "_blank");
+} else {
+window.open("https://ng.vero.objective.com.br/#/atendimento", "_blank");
+}
+}
+
+---
+
+## ⚠️ IMPORTANTE NG
+
+Não é possível garantir 100% que o NG abra sempre na aba atendimento por link.
+
+Mas sempre usar:
+
+#/atendimento
+
+---
+
+## 🏠 4. HOME (REFAZER)
+
+Transformar página inicial em painel simples:
+
+* Batimento de CTO
+* Clientes Desconectados
+* Comparador de Texto Litoral
+
+Cards grandes, centralizados
+
+Sem excesso de texto
+
+---
+
+## 🔄 5. COMPARADOR DE TEXTO (CORRIGIR)
+
+Remover lógica atual (errada)
+
+Nova lógica:
+
+* ignorar espaços extras
+* comparar linha a linha
+* mostrar diferenças reais
+
+function comparar() {
+const t1 = document.getElementById("texto1").value.split("\n").map(l => l.trim());
+const t2 = document.getElementById("texto2").value.split("\n").map(l => l.trim());
+
+let resultado = [];
+
+const max = Math.max(t1.length, t2.length);
+
+for (let i = 0; i < max; i++) {
+if (t1[i] !== t2[i]) {
+if (t1[i]) resultado.push("REMOVIDO: " + t1[i]);
+if (t2[i]) resultado.push("ADICIONADO: " + t2[i]);
+}
+}
+
+document.getElementById("resultado").innerHTML = resultado.join("<br>");
+}
+
+---
+
+## 🎨 6. DESIGN (PROFISSIONAL REAL)
+
+Remover aparência “rosa dominante”
+
+Nova base:
+
+* fundo: #0b1220
+* cards: #111827
+* bordas: #1f2937
+
+Cores de destaque:
+
+* primária: #2563eb (azul)
+* secundária: #f59e0b (laranja)
+* erro: #ef4444
+
+Rosa (#E5006E) usar apenas em detalhes pequenos
+
+---
+
+## ✨ 7. ANIMAÇÕES (SUTIS)
+
+* fade-in leve
+* hover com leve elevação (não exagerar)
+
+---
+
+## 📊 8. CLIENTES DESCONECTADOS
+
+Interface mais limpa:
+
+* lista simples
+* botão único: "Buscar"
+
+Sem duplicar Adapter/NG (usar regional)
+
+---
+
+## 📘 9. AJUDA (REFATORAR TOTAL)
+
+Remover texto longo
+
+Substituir por:
+
+Batimento:
+
+* Colar texto
+* Preencher lacres
+* Copiar resultado
+
+Desconectados:
+
+* Colar texto
+* Clicar buscar
+* Colar no sistema
+
+Sem explicação extra
+
+---
+
+## 🚀 10. EXPERIÊNCIA FINAL
+
+Sistema deve ser:
+
+* rápido
+* limpo
+* direto
+* sem excesso de informação
+* visual profissional (estilo sistema corporativo)
+
+---
+
+## ⚠️ REGRAS
+
+* NÃO tentar automação impossível (NG campo)
+* NÃO usar layout poluído
+* NÃO usar rosa como cor principal
