@@ -92,6 +92,14 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
   const [texto, setTexto] = useState("");
   const [resultados, setResultados] = useState<ResultItem[] | null>(null);
   const [toast, setToast] = useState("");
+  const [regional, setRegional] = useState<"adapter" | "ng">(
+    () => (localStorage.getItem("regional") as "adapter" | "ng") || "adapter"
+  );
+
+  function handleRegional(val: "adapter" | "ng") {
+    setRegional(val);
+    localStorage.setItem("regional", val);
+  }
 
   function showToast(msg: string) {
     setToast(msg);
@@ -108,7 +116,6 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
     return "var(--text-primary)";
   };
 
-  const regional = localStorage.getItem("regional") || "adapter";
   const regionalLabel = regional === "adapter" ? "Adapter" : "NG";
 
   return (
@@ -146,18 +153,29 @@ export default function AnaliseTexto({ theme, toggleTheme, onNavigateToAuditoria
 
         {/* Header */}
         <div style={headerStyle}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <h1 style={{ fontSize: 17, margin: 0, color: "var(--azul-claro)", flex: 1, fontWeight: 700 }}>
               👥 Clientes Desconectados
             </h1>
-            <span style={{
-              fontSize: 11, padding: "2px 8px", borderRadius: 6,
-              background: regional === "adapter" ? "rgba(37,99,235,0.15)" : "rgba(139,92,246,0.15)",
-              color: regional === "adapter" ? "#60a5fa" : "#a78bfa",
-              fontWeight: 600, border: `1px solid ${regional === "adapter" ? "rgba(37,99,235,0.3)" : "rgba(139,92,246,0.3)"}`,
-            }}>
-              {regional === "adapter" ? "MG · Adapter" : "Outras · NG"}
-            </span>
+            <select
+              value={regional}
+              onChange={e => handleRegional(e.target.value as "adapter" | "ng")}
+              style={{
+                background: "#111827",
+                border: "2px solid #2563eb",
+                color: "#fff",
+                padding: "6px 12px",
+                borderRadius: 8,
+                fontWeight: 600,
+                fontSize: 12,
+                cursor: "pointer",
+                outline: "none",
+                fontFamily: "'Inter', sans-serif",
+              }}
+            >
+              <option value="adapter">MG — Adapter</option>
+              <option value="ng">Outras Regionais — NG</option>
+            </select>
             <button className="btn-outline" onClick={onNavigateToAuditoria}>← Batimento</button>
             <button className="btn-outline" onClick={onNavigateToComparador}>🔀 Comparador</button>
             <button className="btn-outline" onClick={onNavigateToAjuda}>📘 Ajuda</button>

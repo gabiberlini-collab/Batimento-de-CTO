@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 type Page = "auditoria" | "analise" | "comparador";
 type Theme = "dark" | "light";
@@ -11,18 +11,7 @@ interface Props {
 
 export default function Login({ onLogin, theme, toggleTheme }: Props) {
   const [inicial, setInicial] = useState("");
-  const [regional, setRegional] = useState<"adapter" | "ng">("adapter");
   const [erro, setErro] = useState(false);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("regional") as "adapter" | "ng" | null;
-    if (saved === "adapter" || saved === "ng") setRegional(saved);
-  }, []);
-
-  function salvarRegional(val: "adapter" | "ng") {
-    setRegional(val);
-    localStorage.setItem("regional", val);
-  }
 
   function handleEnter(target: Page) {
     if (!inicial.trim()) { setErro(true); return; }
@@ -90,18 +79,6 @@ export default function Login({ onLogin, theme, toggleTheme }: Props) {
           marginBottom: 28,
         }}
       >
-        {/* Regional */}
-        <label style={labelStyle}>Regional</label>
-        <select
-          className="select-status"
-          value={regional}
-          onChange={e => salvarRegional(e.target.value as "adapter" | "ng")}
-          style={{ width: "100%", marginBottom: 18 }}
-        >
-          <option value="adapter">MG — Adapter</option>
-          <option value="ng">Outras Regionais — NG</option>
-        </select>
-
         {/* Inicial */}
         <label style={labelStyle}>Sua inicial</label>
         <input
