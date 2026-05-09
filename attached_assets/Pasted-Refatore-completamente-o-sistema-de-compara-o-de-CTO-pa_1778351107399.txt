@@ -1,0 +1,184 @@
+Refatore completamente o sistema de comparação de CTO para que ele funcione como uma ferramenta operacional real e não como um diff textual simples.
+
+PROBLEMA ATUAL:
+O sistema compara linhas apenas por posição/index.
+Quando uma linha é removida ou adicionada no meio do arquivo, todas as linhas abaixo ficam desalinhadas e o sistema interpreta isso como dezenas de remoções e adições falsas.
+
+Exemplo:
+- remove uma ONU na linha 23;
+- todas as linhas abaixo mudam de posição;
+- o sistema acusa:
+  -85 removidos
+  +84 adicionados
+
+Quando na realidade houve apenas:
+- 1 remoção real.
+
+OBJETIVO:
+Criar um comparador inteligente de CTO capaz de identificar diferenças reais, ignorar deslocamentos de linhas e exibir alterações de forma clara e operacional.
+
+IMPLEMENTAR:
+
+========================================
+1. NOVO ALGORITMO DE COMPARAÇÃO
+========================================
+
+Substituir a comparação por índice por um algoritmo inteligente baseado em:
+- Myers Diff Algorithm
+OU
+- Longest Common Subsequence (LCS)
+
+O sistema deve:
+- realinhar linhas automaticamente;
+- reconhecer linhas iguais deslocadas;
+- evitar efeito cascata após primeira divergência;
+- detectar:
+  - linhas removidas;
+  - linhas adicionadas;
+  - linhas alteradas;
+  - linhas movidas.
+
+IMPORTANTE:
+Se apenas a posição da linha mudou, NÃO considerar como remoção + adição.
+
+========================================
+2. COMPARAÇÃO ESTRUTURADA (NÃO APENAS TEXTO)
+========================================
+
+Cada linha da CTO deve ser convertida em um objeto estruturado antes da comparação.
+
+Exemplo:
+{
+  "porta": 28,
+  "onu": "ZYXE8CB077EC",
+  "status": "Up",
+  "sinal": "None",
+  "cliente": "623430_CRISTIANY_NALU_RODRIGUES_DE_S_THIAGO"
+}
+
+Comparar entidades por identificadores relevantes:
+- ONU
+- MAC
+- porta
+- cliente
+
+Não depender da ordem das linhas.
+
+O sistema deve conseguir identificar:
+- cliente movido;
+- ONU alterada;
+- mudança de porta;
+- remoção real;
+- adição real.
+
+========================================
+3. RESUMO INTELIGENTE
+========================================
+
+Criar resumo operacional real.
+
+EXEMPLO:
+✓ 1 remoção real
+✓ 0 alterações
+✓ 0 movimentações
+✓ 0 adições
+
+NÃO exibir números falsos causados por deslocamento de linhas.
+
+========================================
+4. INTERFACE VISUAL PROFISSIONAL
+========================================
+
+Refazer a visualização do diff inspirada no GitHub Diff/GitLab Diff.
+
+MELHORIAS:
+- layout limpo;
+- menos poluição visual;
+- cores suaves;
+- destacar apenas trechos alterados;
+- não pintar blocos gigantes desnecessariamente;
+- fonte monospace moderna;
+- espaçamento compacto;
+- melhor alinhamento visual.
+
+Adicionar:
+- sticky header;
+- números de linha fixos;
+- minimapa lateral de diferenças;
+- navegação entre diferenças;
+- botão próximo/anterior diferença.
+
+========================================
+5. BLOCOS DE CONTEXTO
+========================================
+
+Ocultar automaticamente linhas idênticas consecutivas.
+
+Mostrar:
+- 3 linhas antes da alteração;
+- alteração;
+- 3 linhas depois.
+
+Adicionar:
+- “expandir contexto”
+- “mostrar tudo”
+
+========================================
+6. DETECÇÃO DE LINHAS MOVIDAS
+========================================
+
+Se uma linha existir nos dois arquivos mas em posição diferente:
+- marcar como “movida”
+- NÃO marcar como removida/adicionada.
+
+========================================
+7. MODO OPERACIONAL CTO
+========================================
+
+Criar um modo especializado para operação de rede.
+
+Adicionar:
+- busca instantânea;
+- filtro por ONU;
+- filtro por cliente;
+- filtro por porta;
+- filtro por status;
+- mostrar apenas diferenças reais;
+- ignorar reordenação de linhas;
+- destacar mudanças críticas.
+
+========================================
+8. PERFORMANCE
+========================================
+
+O sistema deve suportar arquivos grandes sem travar.
+
+Implementar:
+- virtualização de lista;
+- renderização otimizada;
+- diff incremental;
+- lazy loading.
+
+========================================
+9. EXPERIÊNCIA DO USUÁRIO
+========================================
+
+Adicionar:
+- drag and drop;
+- colar texto diretamente;
+- copiar diferenças;
+- exportar relatório;
+- modo escuro;
+- animações suaves;
+- feedback visual claro.
+
+========================================
+10. RESULTADO ESPERADO
+========================================
+
+Se apenas uma linha for removida:
+- o sistema deve mostrar APENAS essa remoção;
+- todas as outras linhas iguais devem continuar alinhadas;
+- nenhuma cascata falsa de alterações.
+
+O sistema precisa parecer uma ferramenta profissional de operação de rede, não um comparador textual genérico.
